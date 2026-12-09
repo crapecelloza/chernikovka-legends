@@ -474,3 +474,111 @@ document.addEventListener(
     }
   }
 );
+
+// OSW — Arena Visual Update 0.3
+
+const arenaImages = {
+  'Чёрный квадрат':'black-square.png',
+  'Черный квадрат':'black-square.png',
+  'Первомайская':'pervomayskaya.png',
+  'Парк Победы':'victory-park.png',
+  'ДК Орджоникидзе':'ordzhonikidze.png',
+  'Дворы Черниковки':'chernikovka-yards.png',
+  'Максимовка':'maksimovka.png',
+  'Новая Максимовка':'maksimovka.png'
+};
+
+ARENAS.forEach(a=>{
+  if(a.name==='Максимовка'){
+    a.name='Новая Максимовка';
+  }
+});
+
+const originalBattleView = battleView;
+
+battleView = function(){
+  const content = originalBattleView();
+
+  if(!battle || !battle.arena){
+    return content;
+  }
+
+  const name = typeof battle.arena === 'string'
+    ? battle.arena
+    : battle.arena.name;
+
+  const image = arenaImages[name];
+
+  if(!image) return content;
+
+  return `
+    <div class="arena-scene">
+      <img src="./${image}" alt="">
+      <div class="arena-shade"></div>
+      <div class="arena-title">
+        <small>БОЕВАЯ АРЕНА</small>
+        <strong>${name}</strong>
+      </div>
+    </div>
+    ${content}
+  `;
+};
+
+const arenaStyle = document.createElement('style');
+
+arenaStyle.textContent = `
+.arena-scene {
+  position:relative;
+  width:100%;
+  aspect-ratio:3/2;
+  overflow:hidden;
+  border-radius:18px;
+  margin-bottom:16px;
+  border:1px solid #a855f755;
+  background:#17171f;
+  box-shadow:0 6px 25px #0006;
+}
+
+.arena-scene img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+
+.arena-shade {
+  position:absolute;
+  inset:0;
+  background:linear-gradient(
+    transparent 35%,
+    #09090ddd 100%
+  );
+}
+
+.arena-title {
+  position:absolute;
+  bottom:16px;
+  left:16px;
+  right:16px;
+}
+
+.arena-title small {
+  display:block;
+  color:#c084fc;
+  font-size:10px;
+  letter-spacing:3px;
+  font-weight:700;
+}
+
+.arena-title strong {
+  display:block;
+  color:white;
+  font-size:24px;
+  margin-top:5px;
+  text-shadow:0 2px 8px #000;
+}
+`;
+
+document.head.appendChild(arenaStyle);
+
+render();
