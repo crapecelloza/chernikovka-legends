@@ -412,6 +412,23 @@ letter-spacing:1px;
 @media(prefers-reduced-motion:reduce){
 *{animation:none!important;transition:none!important}
 }
+.chest .chest-icon {
+  font-size:0;
+  width:100%;
+  aspect-ratio:1/1;
+  margin:0 0 15px;
+  border-radius:16px;
+  background:url('./chest-standard.png')
+    center/cover no-repeat;
+}
+
+.chest:nth-of-type(2) .chest-icon {
+  background-image:url('./chest-premium.png');
+}
+
+.chest .osw-chest {
+  display:none;
+}
 </style>
 </head>
 <body>
