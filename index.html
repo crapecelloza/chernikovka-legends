@@ -461,6 +461,25 @@ div:has(> .chest + .chest) {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:10px;
+  align-items:stretch;
+}
+
+div:has(> .chest + .chest) > :not(.chest) {
+  grid-column:1/-1;
+}
+
+.chest {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+
+.chest button {
+  margin-top:auto;
+}
+
+.chest h3 {
+  font-size:15px;
 }
 </style>
 </head>
