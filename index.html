@@ -203,10 +203,17 @@ overflow:hidden;
 background:radial-gradient(ellipse at 50% 80%,var(--rarity),#15151d 75%);
 }
 .portrait img{
-width:100%;
-height:100%;
-object-fit:cover;
-object-position:center 25%;
+  width:100%;
+  height:100%;
+  min-height:0;
+  object-fit:cover;
+  object-position:center 45%;
+}
+.modal-inner .portrait{
+  height:280px;
+}
+.portrait{
+  grid-template-rows:minmax(0,1fr);
 }
 .initial{
 font-size:65px;
