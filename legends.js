@@ -582,3 +582,84 @@ arenaStyle.textContent = `
 document.head.appendChild(arenaStyle);
 
 render();
+// OSW — Chest Visual Update
+
+const chestStyle = document.createElement('style');
+
+chestStyle.textContent = `
+.osw-chest {
+  width:100%;
+  aspect-ratio:1/1;
+  object-fit:cover;
+  display:block;
+  border-radius:16px;
+  margin-bottom:14px;
+  border:1px solid #a855f766;
+  box-shadow:0 0 20px #a855f722;
+  transition:transform .2s;
+}
+
+.osw-chest.premium {
+  border-color:#eab30888;
+  box-shadow:0 0 24px #eab30833;
+}
+
+.osw-chest:active {
+  transform:scale(.97);
+}
+
+.chest-opening {
+  animation:chestShake .45s ease;
+}
+
+@keyframes chestShake {
+  0%,100% {transform:translateX(0)}
+  20%,60% {transform:translateX(-5px)}
+  40%,80% {transform:translateX(5px)}
+}
+`;
+
+document.head.appendChild(chestStyle);
+
+const renderBeforeChests = render;
+
+render = function(){
+  renderBeforeChests();
+
+  app.querySelectorAll('h2,h3,h4').forEach(h=>{
+    const name = h.textContent.toLowerCase();
+
+    if(!name.includes('сундук')) return;
+
+    const premium = name.includes('премиаль');
+    const standard = name.includes('обычн');
+
+    if(!premium && !standard) return;
+
+    const parent = h.parentElement;
+
+    if(parent.querySelector('.osw-chest')) return;
+
+    const img = document.createElement('img');
+
+    img.src = premium
+      ? './chest-premium.png'
+      : './chest-standard.png';
+
+    img.className = premium
+      ? 'osw-chest premium'
+      : 'osw-chest';
+
+    img.alt = h.textContent;
+
+    parent.insertBefore(img,h);
+
+    img.onclick = ()=>{
+      img.classList.remove('chest-opening');
+      void img.offsetWidth;
+      img.classList.add('chest-opening');
+    };
+  });
+};
+
+render();
