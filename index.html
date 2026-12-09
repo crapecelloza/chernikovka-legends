@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="./icon.png">
+<link rel="apple-touch-icon" href="./icon.png">
+<title>CHERNIKOVKA: LEGENDS</title>
+<style>
+*{box-sizing:border-box}
+:root{
+--bg:#0b0b10;
+--card:#17171f;
+--line:#ffffff12;
+--purple:#a855f7;
+--text:#f7f7fa;
+--muted:#92929f;
+}
+body{
+margin:0;
+background:radial-gradient(ellipse at 90% 0%,#30154766,transparent 45%),var(--bg);
+color:var(--text);
+font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+min-height:100dvh;
+}
+button,input,select{font:inherit}
+button{
+border:1px solid var(--line);
+color:white;
+background:#24232e;
+border-radius:14px;
+padding:13px;
+font-weight:700;
+cursor:pointer;
+-webkit-tap-highlight-color:transparent;
+}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.35;cursor:default}
+.primary{
+background:linear-gradient(120deg,#7134d5,#ad45ed);
+border:0;
+box-shadow:0 6px 25px #9333ea30;
+}
+.full{width:100%}
+header{
+max-width:760px;
+margin:auto;
+padding:calc(18px + env(safe-area-inset-top)) 18px 12px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:12px;
+}
+.brand{font-size:18px;font-weight:950;letter-spacing:-.7px}
+.brand small{
+display:block;
+font-size:11px;
+letter-spacing:5px;
+color:#c084fc;
+}
+.wallet{
+display:flex;
+gap:7px;
+font-size:12px;
+}
+.currency{
+padding:9px;
+border-radius:12px;
+background:#1b1924;
+white-space:nowrap;
+}
+main{
+max-width:760px;
+margin:auto;
+padding:10px 16px 120px;
+}
+h1{font-size:30px;letter-spacing:-1px;margin:12px 0 20px}
+h2{font-size:20px;margin:0 0 12px}
+h3{margin:0 0 8px}
+p{line-height:1.55}
+.muted{color:var(--muted);font-size:13px}
+.eyebrow{
+font-size:10px;
+font-weight:800;
+letter-spacing:2px;
+color:#c084fc;
+}
+.card{
+background:linear-gradient(145deg,#1b1b25,#131319);
+border:1px solid var(--line);
+border-radius:20px;
+padding:17px;
+margin-bottom:13px;
+}
+.row{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:10px;
+}
+.grid{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:10px;
+}
+.hero{
+position:relative;
+overflow:hidden;
+padding:28px 20px;
+background:radial-gradient(ellipse at 90% 20%,#8439ce55,transparent 60%),#18131f;
+border:1px solid #a855f740;
+}
+.hero h1{font-size:35px;line-height:1.05;margin:15px 0}
+.hero p{max-width:270px;color:#c1b6ce;font-size:14px}
+.crown{
+position:absolute;
+right:-10px;
+top:10px;
+font-size:150px;
+color:#a855f71c;
+transform:rotate(-15deg);
+pointer-events:none;
+}
+.hero .primary{margin-top:12px}
+.tile{
+min-height:105px;
+text-align:left;
+display:flex;
+flex-direction:column;
+justify-content:center;
+gap:8px;
+}
+.tile span{font-size:24px;color:#c084fc}
+nav{
+position:fixed;
+bottom:calc(9px + env(safe-area-inset-bottom));
+left:10px;
+right:10px;
+max-width:740px;
+margin:auto;
+display:flex;
+background:#181720f5;
+border:1px solid #ffffff20;
+border-radius:23px;
+padding:7px 3px;
+backdrop-filter:blur(20px);
+z-index:20;
+box-shadow:0 10px 30px #0008;
+}
+nav button{
+flex:1;
+border:0;
+background:transparent;
+font-size:10px;
+padding:8px 0;
+color:#92929f;
+}
+nav button span{
+display:block;
+font-size:23px;
+margin-bottom:4px;
+}
+nav button.active{
+color:#d8b4fe;
+background:#a855f71a;
+}
+.page{animation:appear .22s ease}
+@keyframes appear{
+from{opacity:0;transform:translateY(6px)}
+to{opacity:1;transform:translateY(0)}
+}
+.bar{
+height:7px;
+background:#ffffff12;
+border-radius:10px;
+overflow:hidden;
+}
+.bar i{
+display:block;
+height:100%;
+background:linear-gradient(90deg,#7c3aed,#c084fc);
+transition:width .3s;
+}
+.character{
+position:relative;
+overflow:hidden;
+border:1px solid var(--rarity);
+border-radius:17px;
+background:#121219;
+padding:11px;
+text-align:left;
+min-width:0;
+}
+.character.locked{opacity:.5}
+.portrait{
+height:145px;
+border-radius:12px;
+display:grid;
+place-items:center;
+overflow:hidden;
+background:radial-gradient(ellipse at 50% 80%,var(--rarity),#15151d 75%);
+}
+.portrait img{
+width:100%;
+height:100%;
+object-fit:cover;
+object-position:center 25%;
+}
+.initial{
+font-size:65px;
+font-weight:950;
+color:#ffffffa0;
+}
+.rarity{
+font-size:10px;
+color:var(--rarity);
+font-weight:800;
+margin:7px 0;
+}
+.character h3{
+font-size:17px;
+overflow-wrap:anywhere;
+}
+.stats{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:4px;
+text-align:center;
+margin:12px 0;
+}
+.stats small{
+display:block;
+font-size:9px;
+color:var(--muted);
+margin-bottom:5px;
+}
+.stats b{font-size:14px}
+.character button{font-size:11px;padding:10px}
+.tag{
+font-size:10px;
+border-radius:7px;
+padding:5px 8px;
+background:#ffffff0b;
+color:#c4c4ce;
+}
+.team{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:8px;
+}
+.slot{
+border:1px dashed #a855f755;
+border-radius:13px;
+padding:13px 5px;
+text-align:center;
+font-size:12px;
+background:#a855f70a;
+}
+.arena{
+background:
+linear-gradient(0deg,#101018,#16101eaa),
+repeating-linear-gradient(90deg,#262331 0 25px,#191821 25px 35px);
+border-radius:20px;
+border:1px solid var(--line);
+padding:16px;
+}
+.fighters{
+display:grid;
+grid-template-columns:1fr 30px 1fr;
+align-items:center;
+gap:8px;
+margin:18px 0;
+}
+.fighter{
+text-align:center;
+min-width:0;
+}
+.fighter .portrait{height:150px}
+.fighter h3{margin:9px 0}
+.hp{
+font-size:12px;
+margin:6px 0;
+color:#d1fae5;
+}
+.hpbar i{
+background:linear-gradient(90deg,#15803d,#4ade80);
+}
+.enemy .hpbar i{
+background:linear-gradient(90deg,#b91c1c,#fb7185);
+}
+.vs{
+font-weight:950;
+font-style:italic;
+color:#a855f7;
+}
+.actions{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:8px;
+margin-top:15px;
+}
+.actions button{min-height:58px;font-size:13px}
+.log{
+background:#09090e;
+border-radius:12px;
+padding:12px;
+height:130px;
+overflow:auto;
+font-size:12px;
+line-height:1.7;
+color:#b7b7c3;
+margin-top:13px;
+}
+.log div{border-bottom:1px solid #ffffff08;padding:3px}
+.hit{animation:hit .35s ease}
+@keyframes hit{
+25%{transform:translateX(-7px);filter:brightness(1.7)}
+50%{transform:translateX(7px)}
+}
+.chest{
+text-align:center;
+padding:24px 12px;
+background:radial-gradient(ellipse at center,#a855f725,transparent 70%),#17171f;
+}
+.chest-icon{
+font-size:75px;
+display:block;
+margin:10px;
+filter:drop-shadow(0 0 18px #a855f766);
+}
+input,select{
+width:100%;
+padding:13px;
+background:#101017;
+border:1px solid #ffffff20;
+border-radius:12px;
+color:white;
+outline:none;
+}
+label{
+display:block;
+font-size:12px;
+color:var(--muted);
+margin:10px 0 7px;
+}
+.modal{
+position:fixed;
+inset:0;
+background:#000c;
+z-index:50;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:18px;
+backdrop-filter:blur(10px);
+}
+.modal[hidden]{display:none}
+.modal-inner{
+width:100%;
+max-width:390px;
+max-height:85dvh;
+overflow:auto;
+border:1px solid #a855f750;
+background:#18151f;
+padding:20px;
+border-radius:24px;
+animation:appear .25s ease;
+}
+.reveal{
+animation:reveal .7s ease;
+}
+@keyframes reveal{
+from{opacity:0;transform:scale(.65) rotateY(90deg)}
+to{opacity:1;transform:scale(1) rotateY(0)}
+}
+#toast{
+position:fixed;
+bottom:105px;
+left:20px;
+right:20px;
+max-width:500px;
+margin:auto;
+padding:15px;
+border-radius:14px;
+background:#32213f;
+border:1px solid #a855f750;
+text-align:center;
+z-index:100;
+font-size:13px;
+}
+#toast[hidden]{display:none}
+footer{
+text-align:center;
+font-size:10px;
+color:#666673;
+padding:20px;
+letter-spacing:1px;
+}
+@media(min-width:600px){
+.portrait{height:220px}
+.fighter .portrait{height:240px}
+}
+@media(prefers-reduced-motion:reduce){
+*{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="brand">
+CHERNIKOVKA
+<small>LEGENDS</small>
+</div>
+<div class="wallet">
+<div class="currency">◈ <b id="coins">0</b></div>
+<div class="currency">◆ <b id="gems">0</b></div>
+</div>
+</header>
+
+<main id="app"></main>
+
+<nav id="nav"></nav>
+
+<div class="modal" id="modal" hidden>
+<div class="modal-inner" id="modalContent"></div>
+</div>
+
+<div id="toast" hidden></div>
+
+<script>
+'use strict';
+
+const $=id=>document.getElementById(id);
+const app=$('app');
+const KEY='cl_save_v1';
+
+const RARITIES={
+common:{name:'Обычная',color:'#9ca3af',chance:45},
+rare:{name:'Редкая',color:'#60a5fa',chance:30},
+epic:{name:'Эпическая',color:'#c084fc',chance:15},
+legendary:{name:'Легендарная',color:'#fbbf24',chance:7},
+mythic:{name:'Мифическая',color:'#fb7185',chance:2.5},
+unique:{name:'Уникальная',color:'#22d3ee',chance:.5}
+};
+
+const CHARACTERS=[
+{
+id:'damir',name:'Дамир',role:'Танк',rarity:'epic',
+hp:420,atk:110,def:95,spd:60,
+skill:'Рыжий напор',kind:'stun',
+description:'150% урона и оглушение на один ход.',
+quote:'Ща как дам, сам отлетишь!',
+image:'./damir.png'
+},
+{
+id:'shadow',name:'Тень',role:'Ассасин',rarity:'rare',
+hp:270,atk:120,def:35,spd:105,
+skill:'Из темноты',kind:'pierce',
+description:'180% урона с пробитием защиты.',
+quote:'Ты меня даже не заметил.'
+},
+{
+id:'yard',name:'Дворовый',role:'Боец',rarity:'common',
+hp:320,atk:90,def:50,spd:70,
+skill:'Двойной удар',kind:'double',
+description:'Два последовательных удара.',
+quote:'Ну чё, погнали?'
+},
+{
+id:'medic',name:'Док',role:'Поддержка',rarity:'common',
+hp:290,atk:70,def:55,spd:65,
+skill:'Второе дыхание',kind:'heal',
+description:'Восстанавливает 35% здоровья.',
+quote:'Ещё не всё потеряно.'
+},
+{
+id:'fox',name:'Лис',role:'Тактик',rarity:'rare',
+hp:300,atk:95,def:65,spd:85,
+skill:'Подстава',kind:'weaken',
+description:'Атака и ослабление следующего удара врага.',
+quote:'Всё по плану.'
+},
+{
+id:'steel',name:'Стальной',role:'Танк',rarity:'epic',
+hp:470,atk:85,def:110,spd:40,
+skill:'Броня',kind:'shield',
+description:'Снижает следующий входящий урон на 80%.',
+quote:'Попробуй пробить.'
+},
+{
+id:'north',name:'Север',role:'Боец',rarity:'legendary',
+hp:370,atk:145,def:65,spd:75,
+skill:'Холодный удар',kind:'stun',
+description:'150% урона и оглушение.',
+quote:'Север не отступает.'
+},
+{
+id:'ghost',name:'Призрак',role:'Ассасин',rarity:'mythic',
+hp:310,atk:155,def:45,spd:115,
+skill:'Исчезновение',kind:'pierce',
+description:'180% урона с пробитием защиты.',
+quote:'Уже поздно.'
+},
+{
+id:'king',name:'Король района',role:'Тактик',rarity:'unique',
+hp:410,atk:135,def:85,spd:90,
+skill:'Последнее слово',kind:'double',
+description:'Два последовательных удара.',
+quote:'Район знает своих.'
+}
+];
+
+const ARENAS=[
+{name:'Чёрный квадрат',desc:'Территория легенд'},
+{name:'Первомайская',desc:'Главная улица'},
+{name:'Парк Победы',desc:'Северная арена'},
+{name:'ДК Орджоникидзе',desc:'Старая школа'},
+{name:'Дворы Черниковки',desc:'Знакомые кварталы'}
+];
+
+function fresh(){
+return {
+name:'Новичок',coins:600,gems:10,xp:0,
+wins:0,losses:0,opened:0,sound:true,
+owned:{damir:{level:1,copies:0},yard:{level:1,copies:0},medic:{level:1,copies:0}},
+team:['damir','yard','medic']
+};
+}
+
+function load(){
+try{
+const raw=JSON.parse(localStorage.getItem(KEY));
+if(raw&&raw.owned&&Array.isArray(raw.team)){
+return {...fresh(),...raw};
+}
+}catch(e){}
+return fresh();
+}
+
+let data=load();
+let page='home';
+let battle=null;
+let audio=null;
+let toastTimer;
+let filter='all';
+let arenaIndex=0;
+
+function save(){
+try{
+localStorage.setItem(KEY,JSON.stringify(data));
+}catch(e){
+toast('Не удалось сохранить прогресс.');
+}
+wallet();
+}
+
+function wallet(){
+$('coins').textContent=data.coins;
+$('gems').textContent=data.gems;
+}
+
+function toast(message){
+$('toast').textContent=message;
+$('toast').hidden=false;
+clearTimeout(toastTimer);
+toastTimer=setTimeout(()=>$('toast').hidden=true,2400);
+}
+
+function sound(type='click'){
+if(!data.sound)return;
+try{
+const AC=window.AudioContext||window.webkitAudioContext;
+if(!AC)return;
+audio=audio||new AC();
+audio.resume();
+const o=audio.createOscillator();
+const g=audio.createGain();
+o.connect(g);g.connect(audio.destination);
+const now=audio.currentTime;
+o.type=type==='hit'?'triangle':'sine';
+o.frequency.setValueAtTime(
+type==='hit'?150:type==='reward'?660:420,now);
+o.frequency.exponentialRampToValueAtTime(
+type==='reward'?990:100,now+.14);
+g.gain.setValueAtTime(.055,now);
+g.gain.exponentialRampToValueAtTime(.001,now+.2);
+o.start(now);o.stop(now+.21);
+}catch(e){}
+}
+
+function esc(value){
+return String(value).replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;',
+'"':'&quot;',"'":'&#39;'
+}[c]));
+}
+
+const find=id=>CHARACTERS.find(c=>c.id===id);
+const level=()=>1+Math.floor(data.xp/150);
+const random=arr=>arr[Math.floor(Math.random()*arr.length)];
+
+function stats(c,l=1){
+const m=1+(l-1)*.08;
+return {
+hp:Math.round(c.hp*m),
+atk:Math.round(c.atk*m),
+def:Math.round(c.def*m),
+spd:Math.round(c.spd*m)
+};
+}
+
+function portrait(c){
+return `<div class="portrait" style="--rarity:${RARITIES[c.rarity].color}">
+${c.image?`<img src="${c.image}" alt="${esc(c.name)}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'initial',textContent:'${c.name[0]}'}))">`:
+`<span class="initial">${c.name[0]}</span>`}
+</div>`;
+}
+
+function statHTML(s){
+return `<div class="stats">
+<div><small>HP</small><b>${s.hp}</b></div>
+<div><small>ATK</small><b>${s.atk}</b></div>
+<div><small>DEF</small><b>${s.def}</b></div>
+<div><small>SPD</small><b>${s.spd}</b></div>
+</div>`;
+}
+
+function modal(html){
+$('modalContent').innerHTML=html;
+$('modal').hidden=false;
+}
+
+function closeModal(){
+$('modal').hidden=true;
+}
+
+function navigate(next){
+if(battle&&!battle.over&&next!=='battle'){
+if(!confirm('Покинуть бой? Будет засчитано поражение.'))return;
+data.losses++;
+battle=null;
+save();
+}
+sound();
+page=next;
+render();
+window.scrollTo(0,0);
+}
+
+const NAV=[
+['home','⌂','Главная'],
+['collection','▤','Карты'],
+['battle','⚔','Бой'],
+['chests','▣','Сундуки'],
+['profile','◎','Профиль']
+];
+
+function render(){
+wallet();
+$('nav').innerHTML=NAV.map(([id,icon,label])=>
+`<button class="${page===id?'active':''}" onclick="navigate('${id}')">
+<span>${icon}</span>${label}</button>`).join('');
+
+const views={
+home:homeView,
+collection:collectionView,
+battle:battleView,
+chests:chestsView,
+profile:profileView
+};
+
+app.innerHTML='<div class="page">'+
+(views[page]||homeView)()+
+'<footer>CHERNIKOVKA: LEGENDS · 0.1 ALPHA<br><br>Obsidian Software Works © 2026</footer></div>';
+}
+
+function homeView(){
+return `
+<div class="card hero">
+<div class="crown">♛</div>
+<div class="eyebrow">УФА · 102</div>
+<h1>У каждого района<br>свои легенды.</h1>
+<p>Собери команду. Выходи на арену. Стань легендой Черниковки.</p>
+<button class="primary full" onclick="navigate('battle')">⚔ НАЧАТЬ БОЙ</button>
+</div>
+
+<div class="card">
+<div class="row">
+<div>
+<div class="eyebrow">ТВОЙ ПРОФИЛЬ</div>
+<h2>${esc(data.name)}</h2>
+</div>
+<div class="tag">УРОВЕНЬ ${level()}</div>
+</div>
+<div class="bar"><i style="width:${data.xp%150/150*100}%"></i></div>
+<p class="muted">${data.xp%150} / 150 XP до нового уровня</p>
+<div class="stats">
+<div><small>ПОБЕДЫ</small><b>${data.wins}</b></div>
+<div><small>ПОРАЖЕНИЯ</small><b>${data.losses}</b></div>
+<div><small>КАРТЫ</small><b>${Object.keys(data.owned).length}</b></div>
+<div><small>СУНДУКИ</small><b>${data.opened}</b></div>
+</div>
+</div>
+
+<div class="grid">
+<button class="tile" onclick="navigate('collection')"><span>▤</span>Коллекция<small class="muted">Твои персонажи</small></button>
+<button class="tile" onclick="navigate('chests')"><span>▣</span>Сундуки<small class="muted">Новые легенды</small></button>
+<button class="tile" onclick="navigate('battle')"><span>⌖</span>Арены<small class="muted">5 локаций</small></button>
+<button class="tile" onclick="navigate('profile')"><span>♛</span>Профиль<small class="muted">Твоя история</small></button>
+</div>
+
+<h2 style="margin-top:24px">Твоя команда</h2>
+${teamHTML()}
+`;
+}
+
+function teamHTML(){
+return `<div class="team">${data.team.map(id=>{
+const c=find(id);
+return c?`<div class="slot" onclick="showCharacter('${id}')">
+<div style="color:${RARITIES[c.rarity].color};font-size:25px">♛</div>
+<b>${esc(c.name)}</b>
+<div class="muted">Ур. ${data.owned[id]?.level||1}</div>
+</div>`:'';
+}).join('')}</div>`;
+}
+
+function collectionView(){
+const cards=CHARACTERS.filter(c=>
+filter==='all'||(filter==='owned'&&data.owned[c.id])||c.rarity===filter);
+return `
+<h1>Коллекция</h1>
+<div class="card">
+<div class="row">
+<h3>Боевая команда</h3>
+<span class="tag">${data.team.length}/3</span>
+</div>
+${teamHTML()}
+<p class="muted">Нажми на карточку, чтобы изменить команду.</p>
+</div>
+<select onchange="filter=this.value;render()">
+${[['all','Все персонажи'],['owned','Полученные'],...Object.entries(RARITIES).map(([k,v])=>[k,v.name])].map(([k,v])=>
+`<option value="${k}" ${filter===k?'selected':''}>${v}</option>`).join('')}
+</select>
+<p class="muted">Открыто ${Object.keys(data.owned).length} из ${CHARACTERS.length}</p>
+<div class="grid">
+${cards.map(c=>{
+const own=data.owned[c.id];
+return `<div class="character ${own?'':'locked'}" style="--rarity:${RARITIES[c.rarity].color}">
+${portrait(c)}
+<div class="rarity">${RARITIES[c.rarity].name}</div>
+<h3>${c.name}</h3>
+<div class="muted">${c.role} · ${own?'Ур. '+own.level:'Не получен'}</div>
+${statHTML(stats(c,own?.level||1))}
+<button class="full" onclick="showCharacter('${c.id}')">Подробнее</button>
+</div>`;
+}).join('')}
+</div>`;
+}
+
+function showCharacter(id){
+const c=find(id);
+const own=data.owned[id];
+const l=own?.level||1;
+modal(`
+<div class="character" style="--rarity:${RARITIES[c.rarity].color}">
+<div class="row">
+<h2>${c.name}</h2>
+<span class="rarity">${RARITIES[c.rarity].name}</span>
+</div>
+${portrait(c)}
+<p class="muted">${c.role} · Уровень ${l}</p>
+${statHTML(stats(c,l))}
+<div class="card">
+<div class="eyebrow">ОСОБАЯ СПОСОБНОСТЬ</div>
+<h3 style="margin-top:8px">${c.skill}</h3>
+<p>${c.description}</p>
+<span class="tag">Перезарядка: 3 хода</span>
+</div>
+<p style="text-align:center;font-style:italic">«${c.quote}»</p>
+${own?`
+<button class="primary full" onclick="upgrade('${id}')" ${l>=20?'disabled':''}>
+${l>=20?'Максимальный уровень':'Улучшить · '+l*100+' ◈'}
+</button>
+<p class="muted">Дубликаты: ${own.copies}</p>
+<button class="full" onclick="toggleTeam('${id}')">
+${data.team.includes(id)?'Убрать из команды':'Добавить в команду'}
+</button>`:'<p class="muted">Можно получить из сундука.</p>'}
+</div>
+<button class="full" style="margin-top:12px" onclick="closeModal()">Закрыть</button>`);
+}
+
+function upgrade(id){
+const o=data.owned[id];
+if(!o||o.level>=20)return;
+const cost=o.level*100;
+if(data.coins<cost){toast('Недостаточно монет');return;}
+data.coins-=cost;
+o.level++;
+save();sound('reward');
+render();showCharacter(id);
+toast('Уровень повышен!');
+}
+
+function toggleTeam(id){
+if(!data.owned[id])return;
+if(data.team.includes(id)){
+data.team=data.team.filter(x=>x!==id);
+}else{
+if(data.team.length>=3){
+toast('Сначала освободи место в команде');return;
+}
+data.team.push(id);
+}
+save();render();showCharacter(id);
+}
+
+function chestsView(){
+return `
+<h1>Сундуки</h1>
+<div class="card chest">
+<div class="eyebrow">СТАНДАРТНЫЙ</div>
+<span class="chest-icon">▣</span>
+<h2>Сундук района</h2>
+<p class="muted">Одна случайная карточка персонажа.</p>
+<button class="primary full" onclick="openChest(false)">Открыть · 200 ◈</button>
+</div>
+<div class="card chest" style="border-color:#fbbf2440">
+<div class="eyebrow" style="color:#fbbf24">ПРЕМИАЛЬНЫЙ</div>
+<span class="chest-icon" style="color:#fbbf24">♛</span>
+<h2>Сундук легенд</h2>
+<p class="muted">Гарантированно редкая карта или выше.</p>
+<button class="full" onclick="openChest(true)">Открыть · 5 ◆</button>
+</div>
+<div class="card">
+<h3>Шансы стандартного сундука</h3>
+${Object.values(RARITIES).map(r=>`
+<div class="row" style="margin:12px 0">
+<span style="color:${r.color}">${r.name}</span>
+<b>${r.chance}%</b>
+</div>`).join('')}
+<p class="muted">Премиальный сундук использует те же относительные шансы без обычных карт. Дубликат приносит 50 монет.</p>
+<p class="muted">Только игровая валюта. Покупок за реальные деньги нет.</p>
+</div>`;
+}
+
+function openChest(premium){
+const currency=premium?'gems':'coins';
+const cost=premium?5:200;
+if(data[currency]<cost){toast('Недостаточно валюты');return;}
+const entries=Object.entries(RARITIES).filter(([k])=>!premium||k!=='common');
+let roll=Math.random()*entries.reduce((a,[k,r])=>a+r.chance,0);
+let rarity=entries[entries.length-1][0];
+for(const [k,r] of entries){
+roll-=r.chance;
+if(roll<0){rarity=k;break;}
+}
+const c=random(CHARACTERS.filter(x=>x.rarity===rarity));
+data[currency]-=cost;
+data.opened++;
+const duplicate=!!data.owned[c.id];
+if(duplicate){
+data.owned[c.id].copies++;
+data.coins+=50;
+}else{
+data.owned[c.id]={level:1,copies:0};
+}
+save();sound('reward');render();
+modal(`<div class="reveal">
+<div class="eyebrow" style="text-align:center">${duplicate?'ДУБЛИКАТ · +50 МОНЕТ':'НОВЫЙ ПЕРСОНАЖ'}</div>
+<div class="character" style="--rarity:${RARITIES[c.rarity].color};margin:15px 0">
+${portrait(c)}
+<div class="rarity">${RARITIES[c.rarity].name}</div>
+<h2>${c.name}</h2>
+<div class="muted">${c.role}</div>
+${statHTML(stats(c))}
+<h3>${c.skill}</h3>
+<p class="muted">${c.description}</p>
+</div>
+<button class="primary full" onclick="closeModal()">Забрать</button>
+</div>`);
+}
+
+function fighter(c,l){
+const s=stats(c,l);
+return {
+...c,...s,maxHP:s.hp,level:l,
+cd:0,guard:0,stun:0,weaken:0
+};
+}
+
+function startBattle(){
+if(data.team.length!==3){
+toast('Собери команду из трёх персонажей');return;
+}
+const player=data.team.map(id=>fighter(find(id),data.owned[id].level));
+const pool=[...CHARACTERS].sort(()=>Math.random()-.5);
+const avg=Math.max(1,Math.floor(player.reduce((a,c)=>a+c.level,0)/3));
+const enemy=pool.slice(0,3).map(c=>fighter(c,avg));
+battle={
+player,enemy,pi:0,ei:0,
+turn:1,over:false,busy:false,
+arena:ARENAS[arenaIndex],
+logs:['Бой начался. Арена: '+ARENAS[arenaIndex].name]
+};
+page='battle';render();
+}
+
+function currentPlayer(){return battle.player[battle.pi]}
+function currentEnemy(){return battle.enemy[battle.ei]}
+function alive(team){return team.filter(c=>c.hp>0).length}
+
+function fighterHTML(c,enemy){
+return `<div class="fighter ${enemy?'enemy':''}" id="${enemy?'enemy':'player'}">
+${portrait(c)}
+<h3>${c.name}</h3>
+<span class="tag">${c.role}</span>
+<div class="hp">${c.hp} / ${c.maxHP} HP</div>
+<div class="bar hpbar"><i style="width:${c.hp/c.maxHP*100}%"></i></div>
+<p class="muted">ATK ${c.atk} · DEF ${c.def}</p>
+</div>`;
+}
+
+function battleView(){
+if(!battle||battle.over){
+return `
+<h1>Арена</h1>
+<div class="card hero">
+<div class="eyebrow">PVE · СРАЖЕНИЕ</div>
+<h2>Бой против бота</h2>
+<p class="muted">Три персонажа против трёх. Победи всю команду соперника.</p>
+</div>
+<label>Выбери локацию</label>
+<select onchange="arenaIndex=Number(this.value)">
+${ARENAS.map((a,i)=>`<option value="${i}" ${i===arenaIndex?'selected':''}>${a.name}</option>`).join('')}
+</select>
+<h2 style="margin-top:22px">Твоя команда</h2>
+${teamHTML()}
+<button class="primary full" style="margin-top:18px" onclick="startBattle()">⚔ В БОЙ</button>
+<div class="card" style="margin-top:18px">
+<h3>Онлайн-сражения</h3>
+<p class="muted">Появятся в будущих обновлениях.</p>
+<button class="full" disabled>Скоро</button>
+</div>`;
+}
+
+const p=currentPlayer(),e=currentEnemy();
+return `
+<div class="row">
+<div>
+<div class="eyebrow">БОЙ · ХОД ${battle.turn}</div>
+<h2 style="margin-top:5px">${battle.arena.name}</h2>
+</div>
+<span class="tag">PVE</span>
+</div>
+<div class="arena">
+<div class="row muted">
+<span>ТЫ · ${alive(battle.player)}/3</span>
+<span>БОТ · ${alive(battle.enemy)}/3</span>
+</div>
+<div class="fighters">
+${fighterHTML(p,false)}
+<div class="vs">VS</div>
+${fighterHTML(e,true)}
+</div>
+<div class="actions">
+<button class="primary" onclick="act('attack')" ${battle.busy?'disabled':''}>⚔ Атака</button>
+<button onclick="act('guard')" ${battle.busy?'disabled':''}>◇ Защита</button>
+<button onclick="act('skill')" ${battle.busy||p.cd?'disabled':''}>✦ ${p.cd?'Откат '+p.cd:p.skill}</button>
+<button onclick="switchMenu()" ${battle.busy?'disabled':''}>↻ Замена</button>
+</div>
+<div class="log" id="battleLog">
+${battle.logs.slice(-8).reverse().map(x=>`<div>${esc(x)}</div>`).join('')}
+</div>
+</div>
+<p class="muted">Защита снижает следующий входящий урон на 60%. Замена персонажа расходует ход.</p>
+<button class="full" onclick="surrender()" ${battle.busy?'disabled':''}>Сдаться</button>`;
+}
+
+function log(t){battle.logs.push(t)}
+
+function damage(a,d,m=1,pierce=false){
+const crit=Math.random()<Math.min(.25,.07+a.spd/1000);
+let amount=a.atk*m*(crit?1.5:1);
+amount*=100/(100+d.def*(pierce?.35:1));
+if(a.weaken){amount*=.6;a.weaken=0;}
+if(d.guard){amount*=1-d.guard;d.guard=0;}
+amount=Math.max(1,Math.round(amount));
+d.hp=Math.max(0,d.hp-amount);
+log(a.name+' наносит '+amount+' урона'+(crit?' · КРИТ!':''));
+sound('hit');
+return amount;
+}
+
+function ability(a,d){
+a.cd=4;
+log(a.name+': «'+a.quote+'»');
+log('Способность: '+a.skill);
+switch(a.kind){
+case 'stun':
+damage(a,d,1.5);d.stun=1;break;
+case 'pierce':
+damage(a,d,1.8,true);break;
+case 'double':
+damage(a,d,.9);
+if(d.hp>0)damage(a,d,.9);
+break;
+case 'heal':
+const heal=Math.min(a.maxHP-a.hp,Math.round(a.maxHP*.35));
+a.hp+=heal;
+log('Восстановлено '+heal+' HP');
+break;
+case 'shield':
+a.guard=.8;
+log('Активирована броня');
+break;
+case 'weaken':
+damage(a,d,1.1);d.weaken=1;break;
+}
+}
+
+function resolve(){
+if(!alive(battle.enemy)){
+finish(true);return true;
+}
+if(!alive(battle.player)){
+finish(false);return true;
+}
+if(currentEnemy().hp<=0){
+battle.ei=battle.enemy.findIndex(c=>c.hp>0);
+log('Бот выводит '+currentEnemy().name);
+}
+if(currentPlayer().hp<=0){
+battle.pi=battle.player.findIndex(c=>c.hp>0);
+log('В бой вступает '+currentPlayer().name);
+}
+return false;
+}
+
+function tick(c){
+if(c.cd>0)c.cd--;
+}
+
+function act(action,index){
+if(!battle||battle.over||battle.busy)return;
+const p=currentPlayer(),e=currentEnemy();
+if(action==='skill'&&p.cd)return;
+if(action==='switch'&&(!battle.player[index]||battle.player[index].hp<=0||index===battle.pi))return;
+battle.busy=true;
+if(p.stun){
+p.stun=0;
+log(p.name+' оглушён и пропускает ход');
+}else if(action==='attack'){
+damage(p,e);
+}else if(action==='guard'){
+p.guard=.6;
+log(p.name+' занимает защитную стойку');
+}else if(action==='skill'){
+ability(p,e);
+}else if(action==='switch'){
+battle.pi=index;
+log('Замена: '+currentPlayer().name);
+}
+tick(p);
+if(resolve())return;
+render();
+$('enemy')?.classList.add('hit');
+const activeBattle=battle;
+setTimeout(()=>{
+if(battle!==activeBattle||battle.over)return;
+botTurn();
+},650);
+}
+
+function botTurn(){
+const e=currentEnemy(),p=currentPlayer();
+if(e.stun){
+e.stun=0;
+log(e.name+' пропускает ход');
+}else if(!e.cd&&(
+(e.kind==='heal'&&e.hp<e.maxHP*.65)||
+(e.kind!=='heal'&&Math.random()<.7)
+)){
+ability(e,p);
+}else if(Math.random()<.12){
+e.guard=.6;
+log(e.name+' защищается');
+}else{
+damage(e,p);
+}
+tick(e);
+if(resolve())return;
+battle.turn++;
+battle.busy=false;
+render();
+$('player')?.classList.add('hit');
+}
+
+function switchMenu(){
+if(!battle||battle.busy)return;
+modal(`<h2>Замена персонажа</h2>
+${battle.player.map((c,i)=>`
+<button class="full" style="margin:6px 0"
+${c.hp<=0||i===battle.pi?'disabled':''}
+onclick="closeModal();act('switch',${i})">
+${c.name} · ${c.hp}/${c.maxHP} HP
+</button>`).join('')}
+<button class="full" onclick="closeModal()">Отмена</button>`);
+}
+
+function finish(win){
+if(!battle||battle.over)return;
+battle.over=true;
+battle.busy=false;
+if(win){
+data.wins++;
+data.coins+=120;
+data.gems+=1;
+data.xp+=50;
+sound('reward');
+}else{
+data.losses++;
+data.coins+=15;
+data.xp+=10;
+}
+save();render();
+modal(`
+<div style="text-align:center;padding:15px">
+<div style="font-size:65px;color:${win?'#fbbf24':'#92929f'}">${win?'♛':'◇'}</div>
+<h1>${win?'ПОБЕДА':'ПОРАЖЕНИЕ'}</h1>
+<p class="muted">${battle.arena.name}</p>
+<div class="card">
+<h3>Награды</h3>
+<p>◈ +${win?120:15} монет</p>
+<p>◆ +${win?1:0} кристаллов</p>
+<p>XP +${win?50:10}</p>
+</div>
+<button class="primary full" onclick="closeModal();battle=null;render()">Продолжить</button>
+</div>`);
+}
+
+function surrender(){
+if(battle&&!battle.over&&confirm('Засчитать поражение?')){
+finish(false);
+}
+}
+
+function profileView(){
+const total=data.wins+data.losses;
+return `
+<h1>Профиль</h1>
+<div class="card" style="text-align:center">
+<div style="font-size:70px;color:#c084fc">♛</div>
+<h2>${esc(data.name)}</h2>
+<div class="tag">УРОВЕНЬ ${level()}</div>
+<p class="muted">${data.xp} XP</p>
+<div class="bar"><i style="width:${data.xp%150/150*100}%"></i></div>
+</div>
+<div class="grid">
+<div class="card"><small class="muted">Победы</small><h1>${data.wins}</h1></div>
+<div class="card"><small class="muted">Поражения</small><h1>${data.losses}</h1></div>
+<div class="card"><small class="muted">Процент побед</small><h1>${total?Math.round(data.wins/total*100):0}%</h1></div>
+<div class="card"><small class="muted">Коллекция</small><h1>${Object.keys(data.owned).length}/${CHARACTERS.length}</h1></div>
+</div>
+<div class="card">
+<h3>Настройки</h3>
+<label>Игровой никнейм</label>
+<input id="nickname" maxlength="24" value="${esc(data.name)}">
+<button class="primary full" style="margin-top:10px" onclick="rename()">Сохранить имя</button>
+<button class="full" style="margin-top:10px" onclick="toggleSound()">Звук: ${data.sound?'включён':'выключен'}</button>
+</div>
+<div class="card">
+<h3>О прогрессе</h3>
+<p class="muted">Прогресс сохраняется в браузере на этом устройстве. Аккаунты и облачное сохранение пока отсутствуют.</p>
+<button class="full" onclick="resetGame()" style="color:#fb7185">Сбросить прогресс</button>
+</div>`;
+}
+
+function rename(){
+const n=$('nickname').value.trim().slice(0,24);
+if(!n){toast('Введи никнейм');return;}
+data.name=n;save();render();toast('Имя сохранено');
+}
+
+function toggleSound(){
+data.sound=!data.sound;save();render();
+}
+
+function resetGame(){
+if(!confirm('Удалить весь игровой прогресс?'))return;
+data=fresh();battle=null;save();render();
+}
+
+render();
+</script>
+</body>
+</html>
