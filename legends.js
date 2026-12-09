@@ -350,5 +350,72 @@ render = function(){
 render();
 
 console.log(
+  const allowed = [
+  'damir','danil','ilnar',
+  'akim','mustafa','insaf','danis'
+];
+
+for(let i=CHARACTERS.length-1;i>=0;i--){
+  if(!allowed.includes(CHARACTERS[i].id)){
+    CHARACTERS.splice(i,1);
+  }
+}
+
+Object.keys(data.owned).forEach(id=>{
+  if(!allowed.includes(id)){
+    delete data.owned[id];
+  }
+});
+
+['damir','danil','ilnar'].forEach(id=>{
+  if(!data.owned[id]){
+    data.owned[id]={level:1,copies:0};
+  }
+});
+
+data.team = data.team.filter(
+  id => allowed.includes(id) && data.owned[id]
+);
+
+for(const id of ['damir','danil','ilnar']){
+  if(data.team.length >= 3) break;
+  if(!data.team.includes(id)){
+    data.team.push(id);
+  }
+}
+
+fresh = function(){
+  return {
+    name:'Новичок',
+    coins:600,
+    gems:10,
+    xp:0,
+    wins:0,
+    losses:0,
+    opened:0,
+    sound:true,
+    owned:{
+      damir:{level:1,copies:0},
+      danil:{level:1,copies:0},
+      ilnar:{level:1,copies:0}
+    },
+    team:['damir','danil','ilnar']
+  };
+};
+
+filter = 'all';
+
+Object.keys(RARITIES).forEach(id=>{
+  if(!CHARACTERS.some(c=>c.rarity===id)){
+    delete RARITIES[id];
+  }
+});
+
+RARITIES.rare.chance = 50;
+RARITIES.epic.chance = 35;
+RARITIES.legendary.chance = 15;
+
+save();
+render();
   'CHERNIKOVKA: LEGENDS 0.2 — Loaded'
 );
