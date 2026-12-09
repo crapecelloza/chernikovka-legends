@@ -349,8 +349,7 @@ render = function(){
 
 render();
 
-console.log(
-  const allowed = [
+const allowed = [
   'damir','danil','ilnar',
   'akim','mustafa','insaf','danis'
 ];
@@ -417,5 +416,4 @@ RARITIES.legendary.chance = 15;
 
 save();
 render();
-  'CHERNIKOVKA: LEGENDS 0.2 — Loaded'
-);
+console.log('CHERNIKOVKA: LEGENDS 0.2 — Loaded');
