@@ -405,3 +405,72 @@ RARITIES.unique.chance=0;
 
 save();
 render();
+// OSW — Dark Phonk Audio
+
+const bgMusic = new Audio('./phonk.mp3');
+
+bgMusic.loop = true;
+bgMusic.volume = 0.25;
+bgMusic.preload = 'auto';
+
+let musicEnabled =
+  localStorage.getItem('cl_music') !== 'off';
+
+const musicButton = document.createElement('button');
+
+musicButton.textContent =
+  musicEnabled ? '♫' : '♪̸';
+
+musicButton.style.cssText = `
+  position:fixed;
+  top:85px;
+  right:14px;
+  width:42px;
+  height:42px;
+  border-radius:12px;
+  background:#17171f;
+  border:1px solid #a855f7;
+  color:#c084fc;
+  font-size:22px;
+  z-index:999;
+`;
+
+document.body.appendChild(musicButton);
+
+function startMusic(){
+  if(musicEnabled && !document.hidden){
+    bgMusic.play().catch(()=>{});
+  }
+}
+
+document.addEventListener('click', startMusic);
+
+musicButton.onclick = function(e){
+  e.stopPropagation();
+
+  musicEnabled = !musicEnabled;
+
+  localStorage.setItem(
+    'cl_music',
+    musicEnabled ? 'on' : 'off'
+  );
+
+  musicButton.textContent =
+    musicEnabled ? '♫' : '♪̸';
+
+  if(musicEnabled){
+    startMusic();
+  }else{
+    bgMusic.pause();
+  }
+};
+
+document.addEventListener(
+  'visibilitychange',()=>{
+    if(document.hidden){
+      bgMusic.pause();
+    }else{
+      startMusic();
+    }
+  }
+);
