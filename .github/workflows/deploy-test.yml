@@ -77,7 +77,13 @@ jobs:
           )
 
           p.write_text(html)
-
+          for file in Path("test-build").iterdir():
+              if file.suffix in {".js", ".html"}:
+                  content = file.read_text()
+                  content = content.replace(
+                      "cl_", "cl_test096_"
+                  )
+                  file.write_text(content)
           Path("test-build/.nojekyll").touch()
           PY
 
