@@ -77,12 +77,35 @@ jobs:
               print(f'Total reduction: '
                     f'{100 * (1-after/before):.1f}%')
           PY
+      - name: Update game image references
+        run: |
+          python <<'PY'
+          from pathlib import Path
 
+          for path in Path('.').iterdir():
+              if path.suffix not in ('.html', '.js', '.css'):
+                  continue
+
+              old = path.read_text(encoding='utf-8')
+              new = old
+
+              for image in Path('.').glob('*.webp'):
+                  if image.stem == 'icon':
+                      continue
+                  new = new.replace(
+                      image.stem + '.png',
+                      image.name
+                  )
+
+              if new != old:
+                  path.write_text(new, encoding='utf-8')
+                  print('Updated:', path.name)
+          PY
       - name: Save optimized images
         run: |
           git config user.name "OSW Optimizer"
           git config user.email "actions@github.com"
-          git add -- '*.webp'
+          git add -- '*.webp' '*.js' '*.html' '*.css'
           if ! git diff --cached --quiet; then
             git commit -m "Optimize game graphics"
             git push
