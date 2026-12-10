@@ -356,7 +356,17 @@ function detail(){
   <span>Цена ремонта</span>
   <strong>${api.repairCost(e.uid)}</strong>
   </div>
+<button class="iv-action iv-primary"
+${e.level>=10?"disabled":""}
+onclick="oswInventoryUpgrade('${e.uid}')">
+ Улучшить · ${api.upgradeCost(e.uid)??"MAX"} 🪙
+</button>
 
+<button class="iv-action"
+${e.durability>=100?"disabled":""}
+onclick="oswInventoryRepair('${e.uid}')">
+ Ремонт · ${api.repairCost(e.uid)} 🪙
+</button>
   <button class="iv-action"
   onclick="oswInventoryLock('${e.uid}')">
   ${e.locked?"Снять блокировку":"Заблокировать предмет"}
@@ -592,7 +602,45 @@ window.oswInventoryDismantle=function(uid){
 
  draw();
 };
+window.oswInventoryUpgrade=function(uid){
 
+ const cost=window.OSW_INVENTORY
+ .upgradeCost(uid);
+
+ if(cost===null)return;
+
+ if(!confirm(
+  "Улучшить предмет за "+cost+" монет?"
+ ))return;
+
+ if(!window.OSW_ECONOMY
+ .upgradeEquipment(uid)){
+
+  alert("Улучшение недоступно.");
+ }
+
+ draw();
+};
+
+window.oswInventoryRepair=function(uid){
+
+ const cost=window.OSW_INVENTORY
+ .repairCost(uid);
+
+ if(!cost)return;
+
+ if(!confirm(
+  "Отремонтировать за "+cost+" монет?"
+ ))return;
+
+ if(!window.OSW_ECONOMY
+ .repairEquipment(uid)){
+
+  alert("Ремонт недоступен.");
+ }
+
+ draw();
+};
 console.log("OSW Inventory UI loaded");
 
 })();
