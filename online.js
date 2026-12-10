@@ -14,6 +14,7 @@
     'https://crapecelloza.github.io/chernikovka-legends/';
 
   let db=null;
+  window.oswAdminConnection=()=>({db,user});
   let user=null;
   let player=null;
   let recovery=false;
@@ -414,6 +415,7 @@
         Копировать ID
       </button>
 
+      <div id="osw-admin-entry"></div>
       <h3>Облачные сохранения</h3>
 
       <button onclick="oswCloudSave()">
@@ -579,6 +581,7 @@
       (event,session)=>{
 
         user=session?.user||null;
+        window.oswAdminReset?.();
 
         if(event==='PASSWORD_RECOVERY'){
           recovery=true;

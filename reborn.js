@@ -661,7 +661,7 @@ render=function(...args){
 
  if(footer){
  footer.innerHTML=
- 'CHERNIKOVKA: LEGENDS · REBORN 2.1<br><br>'+
+ 'CHERNIKOVKA: LEGENDS · REBORN 2.2<br><br>'+
  'Obsidian Software Works © 2026';
  }
 
