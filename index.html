@@ -625,12 +625,19 @@ let filter='all';
 let arenaIndex=0;
 
 function save(){
-try{
-localStorage.setItem(KEY,JSON.stringify(data));
-}catch(e){
-toast('Не удалось сохранить прогресс.');
-}
-wallet();
+ try{
+  localStorage.setItem(
+   KEY,
+   JSON.stringify(data)
+  );
+ }catch(e){
+  console.error(e);
+  toast('Не удалось сохранить прогресс.');
+  return false;
+ }
+
+ wallet();
+ return true;
 }
 
 function wallet(){
