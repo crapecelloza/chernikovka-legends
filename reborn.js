@@ -578,19 +578,17 @@ homeView=function(){
  </div>
 
  <button class="rb-play"
- onclick="rbModes()">
+ onclick="oswRaid()">
  ${icon('battle')}
  <div>
  <strong>В БОЙ</strong>
- <small>Выбрать режим игры</small>
+ <small>Рейд · 3 на 3</small>
  </div>
  </button>
 
  <div class="rb-mode-grid">
 
- <button class="rb-mode"
-
-
+ <button class="rb-mode" style="--rb-image:url('./pervomayskaya.webp')" onclick="rbGo('story')">${icon('map')}<strong>Кампания</strong><small>История района</small></button>
  <button class="rb-mode"
  style="--rb-image:url('./black-square.webp')"
  onclick="rbGo('online')">
@@ -665,7 +663,7 @@ render=function(...args){
 
  if(footer){
  footer.innerHTML=
- 'CHERNIKOVKA: LEGENDS · 0.9.5<br><br>'+
+ 'CHERNIKOVKA: LEGENDS · REBORN 2.0<br><br>'+
  'Obsidian Software Works © 2026';
  }
 
