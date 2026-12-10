@@ -495,6 +495,7 @@ function battleXP(ids,won){
 
 window.OSW_PROGRESSION={
 
+ restoreSnapshot(snapshot){ progress=JSON.parse(JSON.stringify(snapshot)); },
  MAX_LEVEL,
 
  getLevel,

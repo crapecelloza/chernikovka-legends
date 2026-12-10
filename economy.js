@@ -218,7 +218,8 @@ function snapshotStorage(){
  return [
   GAME_KEY,
   INVENTORY_KEY,
-  ECONOMY_KEY
+  ECONOMY_KEY,
+  "cl_progression_v1"
  ].map(key=>({
   key,
   value:localStorage.getItem(key)
@@ -248,6 +249,7 @@ function transaction(operation){
 
  const inv=window.OSW_INVENTORY;
 
+ let oldProgress;
  let oldGame;
  let oldEconomy;
  let oldStorage;
@@ -257,6 +259,7 @@ function transaction(operation){
 
  try{
 
+  oldProgress=window.OSW_PROGRESSION.getData();
   oldGame=clone(data);
   oldEconomy=clone(economy);
   oldStorage=snapshotStorage();
@@ -297,6 +300,9 @@ function transaction(operation){
 
    if(started)
     inv.rollbackTransaction();
+
+   if(oldProgress)
+    window.OSW_PROGRESSION.restoreSnapshot(oldProgress);
 
    if(oldGame)
     data=oldGame;
@@ -464,6 +470,26 @@ window.OSW_PURCHASE_CHESTS=function(
 
 window.OSW_ECONOMY={
 
+ settleBattle(id,result){
+  if(busy||blocked||battleActive()) return null;
+  return transaction(()=>{
+   const ledger=economy.battleClaims ||= {};
+   if(Object.hasOwn(ledger,id)) return {status:"duplicate",...ledger[id]};
+   const inv=window.OSW_INVENTORY;
+   const ids=result.participants;
+   if(ids.length!==3||new Set(ids).size!==3||!ids.every(x=>owned().includes(x))) throw Error("Invalid participants");
+   const rewards=result.reason==="surrender"?{coins:0,gems:0,xp:0}:result.suggestedRewards;
+   for(const [item,q] of Object.entries(result.usedItems)) requireSuccess(inv.removeConsumable(item,q),"Missing consumable");
+   for(const currency of ["coins","gems"]) if(rewards[currency]) addCurrency(currency,rewards[currency]);
+   for(const character of ids){
+    if(rewards.xp) requireSuccess(window.OSW_PROGRESSION.addXP(character,rewards.xp),"XP failed");
+    inv.wearEquipment(character);
+   }
+   const receipt={...rewards,wear:2,usedItems:clone(result.usedItems)};
+   ledger[id]=receipt;
+   return {status:"applied",...receipt};
+  });
+ },
  dailyAvailable,
  balance,
  canAfford,
