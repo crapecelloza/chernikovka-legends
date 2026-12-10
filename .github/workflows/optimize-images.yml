@@ -1,0 +1,89 @@
+
+name: Optimize game images
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '**.png'
+      - '.github/workflows/optimize-images.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Pillow
+        run: pip install Pillow
+
+      - name: Convert images to WebP
+        run: |
+          python <<'PY'
+          from PIL import Image
+          from pathlib import Path
+
+          arenas = {
+              'black-square',
+              'pervomayskaya',
+              'victory-park',
+              'ordzhonikidze',
+              'chernikovka-yards',
+              'maksimovka'
+          }
+
+          before = 0
+          after = 0
+
+          for path in Path('.').glob('*.png'):
+              im = Image.open(path).convert('RGBA')
+
+              if path.stem in arenas:
+                  size = (1200, 800)
+              elif path.stem.startswith('chest-'):
+                  size = (600, 600)
+              elif path.stem == 'icon':
+                  size = (512, 512)
+              else:
+                  size = (600, 800)
+
+              im.thumbnail(
+                  size,
+                  Image.Resampling.LANCZOS
+              )
+
+              output = path.with_suffix('.webp')
+
+              im.save(
+                  output,
+                  'WEBP',
+                  quality=85,
+                  method=6
+              )
+
+              before += path.stat().st_size
+              after += output.stat().st_size
+
+              print(f'{path.name}: '
+                    f'{path.stat().st_size // 1024} KB -> '
+                    f'{output.stat().st_size // 1024} KB')
+
+          if before:
+              print(f'Total reduction: '
+                    f'{100 * (1-after/before):.1f}%')
+          PY
+
+      - name: Save optimized images
+        run: |
+          git config user.name "OSW Optimizer"
+          git config user.email "actions@github.com"
+          git add -- '*.webp'
+          if ! git diff --cached --quiet; then
+            git commit -m "Optimize game graphics"
+            git push
+          fi
