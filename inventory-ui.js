@@ -15,7 +15,16 @@ const css=document.createElement("style");
 css.textContent=`
 .iv-screen{
  color:#f4f1fa;
- padding:4px;
+ padding:4px 4px 130px;
+}
+.iv-screen > .iv-action:first-child{
+ margin-bottom:16px;
+}
+.iv-tabs{
+ gap:10px;
+}
+.iv-hero{
+ margin-top:4px;
 }
 .iv-hero{
  padding:24px 18px;
