@@ -663,7 +663,7 @@ render=function(...args){
 
  nav.innerHTML=tabs.map(([id,img,label])=>`
  <button
- class="${page===id?'active':''}"
+ class="${(app.querySelector('.social-page')?'friends':page)===id?'active':''}"
  onclick="rbGo('${id}')">
  ${icon(img)}
  ${label}
