@@ -10,3 +10,5 @@
  };
  if(!window.OSW_TEST_MODE){document.querySelectorAll('.ss-launch').forEach(x=>x.hidden=true);}
 })();
+
+if(typeof render==="function")render();

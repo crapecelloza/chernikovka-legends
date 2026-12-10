@@ -291,8 +291,8 @@ profileView=function(){
         ?Math.round(wins/total*100)+'%'
         :'0%'],
       ['Карты',
-        Object.keys(data.owned).length+
-        '/'+CHARACTERS.length]
+        (window.OSW_CHARACTERS||CHARACTERS).filter(c=>data.owned[c.id]).length+
+        '/'+(window.OSW_CHARACTERS||CHARACTERS).length]
     ];
 
     body=`

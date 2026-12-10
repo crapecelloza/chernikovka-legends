@@ -485,6 +485,7 @@ window.OSW_ECONOMY={
     if(rewards.xp) requireSuccess(window.OSW_PROGRESSION.addXP(character,rewards.xp),"XP failed");
     inv.wearEquipment(character);
    }
+   if(result.reason!=="surrender"){if(result.winner==="player")data.wins=(Number(data.wins)||0)+1;else if(result.winner==="enemy")data.losses=(Number(data.losses)||0)+1;}
    const receipt={...rewards,wear:2,usedItems:clone(result.usedItems)};
    ledger[id]=receipt;
    return {status:"applied",...receipt};

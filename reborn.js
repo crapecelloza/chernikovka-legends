@@ -434,8 +434,7 @@ window.rbGo=function(mode){
    window.oswPvp();
  }else if(mode==='friends'){
    window.oswSocial();
- }else if(mode==='story'){
-   window.oswStory();
+
  }else{
    navigate(mode);
  }
@@ -588,7 +587,6 @@ homeView=function(){
 
  <div class="rb-mode-grid">
 
- <button class="rb-mode" style="--rb-image:url('./pervomayskaya.webp')" onclick="rbGo('story')">${icon('map')}<strong>Кампания</strong><small>История района</small></button>
  <button class="rb-mode"
  style="--rb-image:url('./black-square.webp')"
  onclick="rbGo('online')">
@@ -605,7 +603,7 @@ homeView=function(){
  <small>Победы</small>
  </div>
  <div>
- <b>${Object.keys(data.owned).length}/${CHARACTERS.length}</b>
+ <b>${(window.OSW_CHARACTERS||CHARACTERS).filter(c=>data.owned[c.id]).length}/${(window.OSW_CHARACTERS||CHARACTERS).length}</b>
  <small>Карты</small>
  </div>
  <div>
@@ -663,7 +661,7 @@ render=function(...args){
 
  if(footer){
  footer.innerHTML=
- 'CHERNIKOVKA: LEGENDS · REBORN 2.0<br><br>'+
+ 'CHERNIKOVKA: LEGENDS · REBORN 2.1<br><br>'+
  'Obsidian Software Works © 2026';
  }
 
