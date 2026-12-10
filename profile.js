@@ -6,7 +6,7 @@ const key='cl_profile_v1';
 
 let p={
   avatar:'',
-  banner:'./black-square.png',
+  banner:'./black-square.webp',
   frame:'plain',
   title:'Новичок',
   volume:25,
@@ -98,7 +98,7 @@ window.oswBanner=s=>{
 };
 
 window.oswClear=k=>{
-  p[k]=k==='banner'?'./black-square.png':'';
+  p[k]=k==='banner'?'./black-square.webp':'';
   store();
   refresh();
 };
@@ -197,7 +197,7 @@ window.oswReset=()=>{
 
   p={
     avatar:'',
-    banner:'./black-square.png',
+    banner:'./black-square.webp',
     frame:'plain',
     title:'Новичок',
     volume:25,

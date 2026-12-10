@@ -7,23 +7,23 @@
   const assets=[
     'icon.png',
 
-    'damir.png',
-    'danil.png',
-    'ilnar.png',
-    'akim.png',
-    'mustafa.png',
-    'insaf.png',
-    'danis.png',
+    'damir.webp',
+    'danil.webp',
+    'ilnar.webp',
+    'akim.webp',
+    'mustafa.webp',
+    'insaf.webp',
+    'danis.webp',
 
-    'black-square.png',
-    'pervomayskaya.png',
-    'victory-park.png',
-    'ordzhonikidze.png',
-    'chernikovka-yards.png',
-    'maksimovka.png',
+    'black-square.webp',
+    'pervomayskaya.webp',
+    'victory-park.webp',
+    'ordzhonikidze.webp',
+    'chernikovka-yards.webp',
+    'maksimovka.webp',
 
-    'chest-standard.png',
-    'chest-premium.png'
+    'chest-standard.webp',
+    'chest-premium.webp'
   ];
 
   const style=document.createElement('style');

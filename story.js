@@ -21,7 +21,7 @@
     {
       name:'Начало легенды',
       arena:'Дворы Черниковки',
-      image:'chernikovka-yards.png',
+      image:'chernikovka-yards.webp',
       boss:'mustafa',
       coins:500,
       gems:3,
@@ -31,7 +31,7 @@
     {
       name:'Свои правила',
       arena:'Чёрный квадрат',
-      image:'black-square.png',
+      image:'black-square.webp',
       boss:'ilnar',
       coins:750,
       gems:5,
@@ -41,7 +41,7 @@
     {
       name:'Неудержимый',
       arena:'Первомайская',
-      image:'pervomayskaya.png',
+      image:'pervomayskaya.webp',
       boss:'akim',
       coins:1000,
       gems:7,
@@ -51,7 +51,7 @@
     {
       name:'Испытание тени',
       arena:'Парк Победы',
-      image:'victory-park.png',
+      image:'victory-park.webp',
       boss:'danil',
       coins:1500,
       gems:10,
@@ -61,7 +61,7 @@
     {
       name:'Последний рубеж',
       arena:'ДК Орджоникидзе',
-      image:'ordzhonikidze.png',
+      image:'ordzhonikidze.webp',
       boss:'danis',
       coins:2000,
       gems:15,
@@ -71,7 +71,7 @@
     {
       name:'Крепость Максимовки',
       arena:'Новая Максимовка',
-      image:'maksimovka.png',
+      image:'maksimovka.webp',
       boss:'insaf',
       coins:3000,
       gems:25,
@@ -590,7 +590,7 @@
         linear-gradient(
           #09090d55,#09090dee
         ),
-        url('./black-square.png')
+        url('./black-square.webp')
         center/cover;
     }
 
@@ -766,7 +766,7 @@
         linear-gradient(
           transparent,#09090def
         ),
-        url('./chernikovka-yards.png')
+        url('./chernikovka-yards.webp')
         center/cover;
     }
 

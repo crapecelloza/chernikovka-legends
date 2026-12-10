@@ -577,7 +577,7 @@
         linear-gradient(
           #09090d44,#09090dee
         ),
-        url('./black-square.png')
+        url('./black-square.webp')
         center/cover;
     }
 
@@ -732,7 +732,7 @@
         linear-gradient(
           #09090d66,#09090dee
         ),
-        url('./pervomayskaya.png')
+        url('./pervomayskaya.webp')
         center/cover;
     }
 

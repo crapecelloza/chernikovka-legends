@@ -19,7 +19,7 @@ CHARACTERS.push(
   kind:'phantom',
   description:'Уклонение от следующего удара и контратака с 200% урона. Пассивно: 20% шанс уклонения от обычной атаки.',
   quote:'Сначала поймай меня.',
-  image:'./danil.png'
+  image:'./danil.webp'
 },
 {
   id:'ilnar',
@@ -34,7 +34,7 @@ CHARACTERS.push(
   kind:'chaos',
   description:'Наносит от 120% до 250% обычного урона.',
   quote:'Ща нормально всё будет.',
-  image:'./ilnar.png'
+  image:'./ilnar.webp'
 },
 {
   id:'akim',
@@ -49,7 +49,7 @@ CHARACTERS.push(
   kind:'rage',
   description:'250% урона. Собственная защита снижается на 40% до следующего хода.',
   quote:'Я тебя щас наебашу, попрошайка!',
-  image:'./akim.png',
+  image:'./akim.webp',
   cooldown:4
 },
 {
@@ -65,7 +65,7 @@ CHARACTERS.push(
   kind:'tactic',
   description:'130% урона. Снижает защиту противника на 40% на два хода.',
   quote:'Самса будиш?',
-  image:'./mustafa.png'
+  image:'./mustafa.webp'
 },
 {
   id:'insaf',
@@ -80,7 +80,7 @@ CHARACTERS.push(
   kind:'fortress',
   description:'Снижает входящий урон на 80% на два хода и восстанавливает 15% здоровья.',
   quote:'Максимовка своих не бросает.',
-  image:'./insaf.png',
+  image:'./insaf.webp',
   cooldown:4
 },
 {
@@ -96,7 +96,7 @@ CHARACTERS.push(
   kind:'laststand',
   description:'180% урона. При здоровье ниже 30% наносит 250% урона.',
   quote:'Я тут кое-что проебал.',
-  image:'./danis.png',
+  image:'./danis.webp',
   cooldown:4
 }
 );
@@ -478,14 +478,14 @@ document.addEventListener(
 // OSW — Arena Visual Update 0.3
 
 const arenaImages = {
-  'Чёрный квадрат':'black-square.png',
-  'Черный квадрат':'black-square.png',
-  'Первомайская':'pervomayskaya.png',
-  'Парк Победы':'victory-park.png',
-  'ДК Орджоникидзе':'ordzhonikidze.png',
-  'Дворы Черниковки':'chernikovka-yards.png',
-  'Максимовка':'maksimovka.png',
-  'Новая Максимовка':'maksimovka.png'
+  'Чёрный квадрат':'black-square.webp',
+  'Черный квадрат':'black-square.webp',
+  'Первомайская':'pervomayskaya.webp',
+  'Парк Победы':'victory-park.webp',
+  'ДК Орджоникидзе':'ordzhonikidze.webp',
+  'Дворы Черниковки':'chernikovka-yards.webp',
+  'Максимовка':'maksimovka.webp',
+  'Новая Максимовка':'maksimovka.webp'
 };
 
 ARENAS.forEach(a=>{
@@ -643,8 +643,8 @@ render = function(){
     const img = document.createElement('img');
 
     img.src = premium
-      ? './chest-premium.png'
-      : './chest-standard.png';
+      ? './chest-premium.webp'
+      : './chest-standard.webp';
 
     img.className = premium
       ? 'osw-chest premium'

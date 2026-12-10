@@ -672,7 +672,7 @@
 
     return `
       <div class="pv-arena">
-        <img src="./black-square.png" alt="">
+        <img src="./black-square.webp" alt="">
         <b>${esc(match.arena)}</b>
       </div>
 
@@ -940,7 +940,7 @@
         linear-gradient(
           #09090d44,#09090dee
         ),
-        url('./black-square.png')
+        url('./black-square.webp')
         center/cover;
 
       color:white;
