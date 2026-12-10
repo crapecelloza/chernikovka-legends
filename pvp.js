@@ -855,8 +855,9 @@
       content=resultHTML();
     }
 
-    app.innerHTML=`
-      <section class="pvp-page">
+    const nextHTML=`
+      
+<section class="pvp-page">
 
         ${button(
           '‹ Главное меню',
@@ -874,7 +875,10 @@
         </small>
 
       </section>
-    `;
+      `;
+if(app.innerHTML !== nextHTML){
+  app.innerHTML = nextHTML;
+}
   }
 
   const oldHome=homeView;
