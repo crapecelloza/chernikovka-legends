@@ -684,7 +684,22 @@ render=function(...args){
 };
 
 if(page==='home')render();
+document.addEventListener('click', event => {
+ const button = event.target.closest('#nav button');
+ if (!button) return;
 
+ const index = Array.from(
+  button.parentElement.children
+ ).indexOf(button);
+
+ requestAnimationFrame(() => {
+  const buttons = document.querySelectorAll('#nav button');
+
+  buttons.forEach((btn, i) => {
+   btn.classList.toggle('active', i === index);
+  });
+ });
+});
 console.log('OSW REBORN 0.9.5 loaded');
 
 })();
