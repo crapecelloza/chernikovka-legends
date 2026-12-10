@@ -37,11 +37,55 @@ function load(){
 
 let inventory=load();
 
+let transactionBackup=null;
+
 function save(){
+
+ if(transactionBackup!==null)
+  return;
+
  localStorage.setItem(
   KEY,
   JSON.stringify(inventory)
  );
+
+}
+
+function beginTransaction(){
+
+ if(transactionBackup!==null)
+  throw new Error("Transaction already active");
+
+ transactionBackup=JSON.stringify(inventory);
+
+ return true;
+}
+
+function commitTransaction(){
+
+ if(transactionBackup===null)
+  return false;
+
+ localStorage.setItem(
+  KEY,
+  JSON.stringify(inventory)
+ );
+
+ transactionBackup=null;
+
+ return true;
+}
+
+function rollbackTransaction(){
+
+ if(transactionBackup===null)
+  return false;
+
+ inventory=JSON.parse(transactionBackup);
+
+ transactionBackup=null;
+
+ return true;
 }
 
 const SHARD_REWARDS={
@@ -542,6 +586,9 @@ function autoEquip(characterId){
  return true;
 }
 window.OSW_INVENTORY={
+    beginTransaction,
+ commitTransaction,
+ rollbackTransaction,
  addMaterials(amount){
 
   if(!validAmount(amount))
