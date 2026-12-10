@@ -1283,5 +1283,12 @@ render();
 <script src="./social.js?v=1"></script>
 <script src="./pvp.js?v=1"></script>
 <script src="./performance.js?v=1"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js')
+    .then(() => console.log('OSW Cache active'))
+    .catch(err => console.error(err));
+}
+</script>
 </body>
 </html>
