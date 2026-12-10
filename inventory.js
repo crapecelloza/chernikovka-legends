@@ -542,6 +542,27 @@ function autoEquip(characterId){
  return true;
 }
 window.OSW_INVENTORY={
+ addMaterials(amount){
+
+  if(!validAmount(amount))
+   return false;
+
+  inventory.materials+=amount;
+
+  save();
+  return true;
+ },
+
+ addUniversalShards(amount){
+
+  if(!validAmount(amount))
+   return false;
+
+  inventory.universalShards+=amount;
+
+  save();
+  return true;
+ },
  upgradeEquipment,
  repairCost,
  repairEquipment,
