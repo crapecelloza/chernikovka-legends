@@ -455,13 +455,7 @@ window.rbModes=function(){
  </div>
  </button>
 
- <button onclick="rbGo('story')">
- ${icon('map')}
- <div>
- <strong>Кампания</strong>
- <small>30 сюжетных испытаний</small>
- </div>
- </button>
+
 
  <button onclick="rbGo('online')">
  ${icon('friends')}
@@ -595,12 +589,7 @@ homeView=function(){
  <div class="rb-mode-grid">
 
  <button class="rb-mode"
- style="--rb-image:url('./pervomayskaya.webp')"
- onclick="rbGo('story')">
- ${icon('map')}
- <strong>Кампания</strong>
- <small>Продолжить историю</small>
- </button>
+
 
  <button class="rb-mode"
  style="--rb-image:url('./black-square.webp')"
