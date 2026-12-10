@@ -356,6 +356,44 @@ function detail(){
   <span>Цена ремонта</span>
   <strong>${api.repairCost(e.uid)}</strong>
   </div>
+<div style="margin:16px 0">
+
+ <h3>Экипировка персонажа</h3>
+
+ <select id="iv-character"
+ style="
+ width:100%;
+ padding:14px;
+ border-radius:12px;
+ background:#251d31;
+ color:white;
+ border:1px solid #ffffff20;
+ font-size:16px;
+ ">
+
+ ${window.OSW_CHARACTERS
+ .filter(c=>data.owned?.[c.id])
+ .map(c=>`
+ <option value="${c.id}">
+ ${esc(c.name)}
+ </option>
+ `).join("")}
+
+ </select>
+
+ <button class="iv-action iv-primary"
+ onclick="oswInventoryEquip('${e.uid}')">
+ Экипировать
+ </button>
+
+ ${owner?`
+ <button class="iv-action"
+ onclick="oswInventoryUnequip('${e.uid}')">
+ Снять экипировку
+ </button>
+ `:""}
+
+</div>
 <button class="iv-action iv-primary"
 ${e.level>=10?"disabled":""}
 onclick="oswInventoryUpgrade('${e.uid}')">
@@ -640,6 +678,68 @@ window.oswInventoryRepair=function(uid){
  }
 
  draw();
+};
+   window.oswInventoryEquip=function(uid){
+
+ if(battle&&!battle.over){
+  alert("Сначала заверши бой.");
+  return;
+ }
+
+ const id=document.getElementById(
+  "iv-character"
+ )?.value;
+
+ if(!id||!data.owned?.[id])
+  return;
+
+ const api=window.OSW_INVENTORY;
+
+ const e=api.getEquipment(uid);
+
+ if(!e||e.durability<=0){
+  alert("Предмет необходимо отремонтировать.");
+  return;
+ }
+
+ if(!confirm("Экипировать предмет?"))
+  return;
+
+ if(!api.equip(id,uid)){
+  alert("Не удалось экипировать предмет.");
+ }
+
+ draw();
+
+};
+
+window.oswInventoryUnequip=function(uid){
+
+ if(battle&&!battle.over){
+  alert("Сначала заверши бой.");
+  return;
+ }
+
+ const api=window.OSW_INVENTORY;
+ const inv=api.getData();
+
+ for(const [id,slots] of
+ Object.entries(inv.equipped)){
+
+  for(const [slot,itemUid] of
+  Object.entries(slots)){
+
+   if(itemUid===uid){
+
+    api.unequip(id,slot);
+
+    draw();
+    return;
+
+   }
+  }
+ }
+
 };
 console.log("OSW Inventory UI loaded");
 
