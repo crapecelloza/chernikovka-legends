@@ -213,9 +213,15 @@ function open(){
     🃏 КОЛЛЕКЦИЯ
  </button>
 
- <button class="ss-button" disabled>
+ <button class="ss-button"
+
+ ${ready()?"":"disabled"}
+
+ onclick="oswChests()">
+
  📦 СУНДУКИ
- </button>
+
+</button>
 
  <p class="ss-muted">
  Коллекция и покупки временно
