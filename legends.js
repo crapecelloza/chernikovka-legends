@@ -361,11 +361,7 @@ for(let i=CHARACTERS.length-1;i>=0;i--){
 }
 
 function cleanRoster(s){
-  for(const id of Object.keys(s.owned)){
-    if(!allowed.includes(id)){
-      delete s.owned[id];
-    }
-  }
+  s.owned ||= {};
 
   const starters=['damir','danil','ilnar'];
 
