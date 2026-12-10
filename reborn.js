@@ -585,7 +585,8 @@ homeView=function(){
  </div>
  </button>
 
- <div class="rb-mode-grid">
+ <button class="rb-play" onclick="location.href='./street-arena.html'">${icon('battle')}<div><strong>STREET ARENA</strong><small>Новый режим · тренировка против ИИ</small></div></button>
+<div class="rb-mode-grid">
 
  <button class="rb-mode"
  style="--rb-image:url('./black-square.webp')"
@@ -661,7 +662,7 @@ render=function(...args){
 
  if(footer){
  footer.innerHTML=
- 'CHERNIKOVKA: LEGENDS · REBORN 2.3<br><br>'+
+ 'CHERNIKOVKA: LEGENDS · REBORN 3.0 ALPHA<br><br>'+
  'Obsidian Software Works © 2026';
  }
 
