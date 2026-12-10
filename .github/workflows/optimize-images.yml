@@ -105,7 +105,7 @@ jobs:
         run: |
           git config user.name "OSW Optimizer"
           git config user.email "actions@github.com"
-          git add -- '*.webp' '*.js' '*.html' '*.css'
+          git add -- '*.webp' '*.js' '*.html'
           if ! git diff --cached --quiet; then
             git commit -m "Optimize game graphics"
             git push
