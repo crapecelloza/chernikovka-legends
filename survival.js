@@ -207,8 +207,10 @@ function open(){
  🎒 ИНВЕНТАРЬ
  </button>
 
- <button class="ss-button" disabled>
- 🃏 КОЛЛЕКЦИЯ
+ <button class="ss-button"
+  ${ready()?"":"disabled"}
+   onclick="oswCollection()">
+    🃏 КОЛЛЕКЦИЯ
  </button>
 
  <button class="ss-button" disabled>
