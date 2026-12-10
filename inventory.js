@@ -366,9 +366,188 @@ function equipmentBonuses(characterId){
 
  return bonuses;
 }
+function upgradeEquipment(uid,wallet){
 
+ const e=getEquipment(uid);
+
+ if(!e||e.level>=10)
+  return false;
+
+ const cost=upgradeCost(uid);
+
+ if(!wallet||
+ !Number.isFinite(wallet.coins)||
+ wallet.coins<cost)
+  return false;
+
+ wallet.coins-=cost;
+ e.level++;
+
+ save();
+ return true;
+}
+
+function repairCost(uid){
+
+ const e=getEquipment(uid);
+
+ if(!e)
+  return null;
+
+ return Math.ceil(
+  (100-e.durability)*2*e.level
+ );
+}
+
+function repairEquipment(uid,wallet){
+
+ const e=getEquipment(uid);
+
+ if(!e||e.durability>=100)
+  return false;
+
+ const cost=repairCost(uid);
+
+ if(!wallet||
+ !Number.isFinite(wallet.coins)||
+ wallet.coins<cost)
+  return false;
+
+ wallet.coins-=cost;
+ e.durability=100;
+
+ save();
+ return true;
+}
+
+function wearEquipment(characterId){
+
+ const slots=
+  inventory.equipped[characterId]||{};
+
+ for(const uid of Object.values(slots)){
+
+  const e=getEquipment(uid);
+
+  if(e)
+   e.durability=Math.max(
+    0,e.durability-2
+   );
+ }
+
+ save();
+}
+
+function equipmentScore(characterId,e){
+
+ const c=getCharacter(characterId);
+ const item=getItem(e.itemId);
+
+ if(!c||!item||e.durability<=0)
+  return 0;
+
+ let score=
+  (item.hp||0)*0.5+
+  (item.atk||0)*3+
+  (item.def||0)*2.5+
+  (item.spd||0)*2+
+  (item.resilience||0)*2+
+  (item.crit||0)*5+
+  (item.dodge||0)*5+
+  (item.energy||0)*2+
+  (item.armorPenetration||0)*4+
+  (item.debuffResistance||0)*3+
+  (item.extraConsumableSlots||0)*20+
+  (item.resilienceDamage||0)*2+
+  (item.controlBonus||0)*3+
+  (item.cooldownBonus||0)*3;
+
+ if(["Танк","Страж","Тяжеловес"]
+ .includes(c.role)){
+
+  score+=(item.def||0)*3;
+  score+=(item.hp||0);
+ }
+
+ if(["Ассасин","Дуэлянт",
+ "Контратакующий"].includes(c.role)){
+
+  score+=(item.spd||0)*3;
+  score+=(item.dodge||0)*5;
+ }
+
+ if(["Боец","Берсерк","Разрушитель"]
+ .includes(c.role)){
+
+  score+=(item.atk||0)*3;
+ }
+
+ if(["Харизматик","Медик",
+ "Энергетик","Снабженец"]
+ .includes(c.role)){
+
+  score+=(item.energy||0)*3;
+  score+=(item.extraConsumableSlots||0)*15;
+ }
+
+ if(item.preferredCharacter===characterId)
+  score*=1.25;
+
+ return score*
+  (1+(e.level-1)*0.08);
+}
+
+function autoEquip(characterId){
+
+ if(!getCharacter(characterId))
+  return false;
+
+ const occupied=new Set();
+
+ for(const [id,slots] of
+ Object.entries(inventory.equipped)){
+
+  if(id!==characterId){
+
+   for(const uid of Object.values(slots))
+    occupied.add(uid);
+  }
+ }
+
+ for(const slot of Object.keys(
+ window.OSW_EQUIPMENT_SLOTS)){
+
+  const candidates=inventory.equipment
+  .filter(e=>{
+
+   const item=getItem(e.itemId);
+
+   return item&&
+    item.slot===slot&&
+    e.durability>0&&
+    !occupied.has(e.uid);
+  })
+  .sort((a,b)=>
+   equipmentScore(characterId,b)-
+   equipmentScore(characterId,a)
+  );
+
+  if(candidates.length&&
+  equipmentScore(characterId,candidates[0])>0)
+   equip(characterId,candidates[0].uid);
+ }
+
+ save();
+
+ return true;
+}
 window.OSW_INVENTORY={
-
+ upgradeEquipment,
+ repairCost,
+ repairEquipment,
+ wearEquipment,
+ equipmentScore,
+ autoEquip,
  getData:()=>JSON.parse(
   JSON.stringify(inventory)
  ),
