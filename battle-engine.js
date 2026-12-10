@@ -7,7 +7,7 @@ const W=window;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const n=(v,d=0)=>Number.isFinite(v)?v:d;
 const copy=v=>JSON.parse(JSON.stringify(v));
-const CONFIG=Object.freeze({activeCost:30,ultimateCost:100,maxTurns:150,guardReduction:55,attackEnergy:18,guardEnergy:25,turnEnergy:8});
+const CONFIG=Object.freeze({activeCost:30,ultimateCost:80,maxTurns:80,guardReduction:55,attackEnergy:23,guardEnergy:31,turnEnergy:10});
 const DIFFICULTIES=Object.freeze({easy:{scale:.85,skill:.35},normal:{scale:1,skill:.7},hard:{scale:1.12,skill:.9},nightmare:{scale:1.25,skill:1}});
 const other=s=>s==='player'?'enemy':'player';
 const alive=f=>f&&f.hp>0;
@@ -63,10 +63,10 @@ class BattleEngine{
   f.effects=f.effects.filter(e=>e.key!==key);f.effects.push({key,...values,negative,remaining:Math.max(1,duration-(negative?n(p.debuffDurationReduction):0)),applied:this.turn});this.emit('effect',{target:f.uid,key});return true;
  }
  cleanse(f,count=1,negative=true){let removed=0;f.effects=f.effects.filter(e=>{if(e.negative===negative&&removed<count){removed++;return false;}return true;});return removed;}
- heal(f,pct,source=f){if(!alive(f))return 0;const amount=Math.max(0,Math.min(f.maxHP-f.hp,Math.round(f.maxHP*pct/100)));f.hp+=amount;source.stats.healing+=amount;this.emit('heal',{target:f.uid,amount});return amount;}
+ heal(f,pct,source=f){if(!alive(f))return 0;const amount=Math.max(0,Math.min(f.maxHP-f.hp,Math.round(f.maxHP*pct/100*(source.side==='enemy'?.8:1))));f.hp+=amount;source.stats.healing+=amount;this.emit('heal',{target:f.uid,amount});return amount;}
  damage(a,b,pct=100,o={}){if(!alive(a)||!alive(b))return 0;const p=b.skills.passive||{};
   if(!o.unavoidable&&(b.nextDodge||this.chance(clamp(b.dodge+n(p.dodge),0,60)))){b.nextDodge=false;b.stats.dodges++;b.afterDodge=n(p.bonusAfterDodge);this.energy(b,n(p.energyOnDodge,5));this.emit('dodge',{target:b.uid});const counter=b.counter;b.counter=0;if(counter&&!o.counter)this.damage(b,a,counter,{unavoidable:true,counter:true});return 0;}
-  const pen=clamp(a.penetration+n(o.armorPenetration),0,85);let d=this.attack(a)*pct/100*100/(100+this.defense(b)*(1-pen/100));d*=.94+this.random()*.12;
+  const pen=clamp(a.penetration+n(o.armorPenetration),0,85);let d=this.attack(a)*pct/100*(pct===100&&Object.keys(o).length===0?1.3:1.2)*100/(100+this.defense(b)*(1-pen/100));d*=.94+this.random()*.12;
   if(a.skills.counters?.includes(b.id))d*=1.1;if(b.broken)d*=1.25;if(a.id==='mustafa'&&b.effects.some(e=>e.negative))d*=1.1;
   const crit=this.chance(clamp(8+a.crit,0,65));if(crit){d*=1.5;a.stats.criticals++;this.resilience(b,n(p.resilienceOnCrit));}
   if(b.guard){d*=.45;b.guard=false;}d*=1-clamp(total(b,'damageReduction'),0,85)/100;d=Math.max(1,Math.round(d));const absorbed=Math.min(b.shield,d);b.shield-=absorbed;d=Math.min(b.hp,d-absorbed);b.hp-=d;a.stats.damage+=d;b.stats.received+=d;a.afterDodge=0;this.resilience(b,-Math.round(d*.12)-n(o.resilienceDamage)-n(a.gear.resilienceDamage));this.energy(b,Math.min(12,d*.08));this.emit('damage',{source:a.uid,target:b.uid,amount:d,critical:crit,absorbed});this.say(a.name+' → '+b.name+': '+d+' урона'+(crit?' (крит)':'')+'.');
@@ -101,5 +101,5 @@ class BattleEngine{
  getState(){return copy({turn:this.turn,arena:this.arena,difficulty:this.difficulty,currentSide:this.currentSide,teams:this.teams,active:this.active,items:this.items,usedItems:this.usedItems,over:this.over,winner:this.winner,reason:this.reason,events:this.events,log:this.log,actions:this.actions()});}
  getResult(){if(!this.over)return null;return copy({winner:this.winner,reason:this.reason,turns:this.turn,usedItems:this.usedItems,participants:this.teams.player.map(f=>f.id),statistics:this.teams.player.map(f=>({id:f.id,...f.stats})),suggestedRewards:this.normalized?{coins:0,gems:0,xp:0}:this.winner==='player'?{coins:120,gems:1,xp:100}:this.winner==='enemy'?{coins:15,gems:0,xp:25}:{coins:0,gems:0,xp:0}});}
 }
-W.OSW_BATTLE_ENGINE=Object.freeze({BattleEngine,CONFIG,DIFFICULTIES,version:'1.0.0-alpha'});
+W.OSW_BATTLE_ENGINE=Object.freeze({BattleEngine,CONFIG,DIFFICULTIES,version:'1.1.0-alpha'});
 })();
