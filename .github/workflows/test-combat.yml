@@ -1,0 +1,224 @@
+
+name: COMBAT REVOLUTION Tests
+
+on:
+  push:
+    branches:
+      - street-survival
+    paths:
+      - battle-engine.js
+      - characters.js
+      - abilities.js
+      - items.js
+      - inventory.js
+      - progression.js
+      - .github/workflows/test-combat.yml
+
+permissions:
+  contents: read
+
+jobs:
+  combat-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check JavaScript syntax
+        run: node --check battle-engine.js
+
+      - name: Simulate 1000 battles
+        run: |
+          node <<'JS'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const assert = require('node:assert/strict');
+
+          const storage = new Map();
+
+          const ctx = vm.createContext({
+            console,
+            crypto: require('node:crypto').webcrypto,
+            localStorage: {
+              getItem: k => storage.get(k) ?? null,
+              setItem: (k,v) => storage.set(k,String(v)),
+              removeItem: k => storage.delete(k)
+            },
+            data: {
+              owned: {},
+              team: [],
+              coins: 600,
+              gems: 10,
+              xp: 0
+            },
+            save: () => true
+          });
+
+          ctx.window = ctx;
+
+          for (const file of [
+            'characters.js',
+            'abilities.js',
+            'items.js',
+            'inventory.js',
+            'progression.js',
+            'battle-engine.js'
+          ]) {
+            vm.runInContext(
+              fs.readFileSync(file,'utf8'),
+              ctx,
+              {filename:file}
+            );
+          }
+
+          const ids = ctx.OSW_CHARACTERS.map(c=>c.id);
+
+          assert.equal(ids.length,21);
+          assert.equal(new Set(ids).size,21);
+
+          for(const id of ids){
+            ctx.data.owned[id] = {
+              level:1,
+              copies:0,
+              xp:0
+            };
+          }
+
+          const Engine =
+            ctx.OSW_BATTLE_ENGINE.BattleEngine;
+
+          let seed = 123456;
+
+          function random(){
+            seed = (Math.imul(seed,1664525)
+              +1013904223) >>> 0;
+            return seed / 4294967296;
+          }
+
+          function team(){
+            const pool = [...ids];
+
+            for(let i=pool.length-1;i>0;i--){
+              const j=Math.floor(random()*(i+1));
+              [pool[i],pool[j]]=[pool[j],pool[i]];
+            }
+
+            return pool.slice(0,3);
+          }
+
+          const report = {};
+
+          for(const difficulty of [
+            'easy','normal','hard','nightmare'
+          ]){
+
+            const result = {
+              wins:0,
+              losses:0,
+              draws:0,
+              turns:0
+            };
+
+            for(let i=0;i<250;i++){
+
+              const engine = new Engine({
+                player:team(),
+                enemy:team(),
+                difficulty,
+                random,
+                owned:ids
+              });
+
+              let steps=0;
+
+              while(!engine.over && steps<160){
+
+                const state=engine.getState();
+
+                for(const side of ['player','enemy']){
+                  for(const f of state.teams[side]){
+
+                    for(const key of [
+                      'hp','maxHP','energy',
+                      'resilience','atk','def'
+                    ]){
+                      assert.ok(
+                        Number.isFinite(f[key]),
+                        'Invalid stat: '+key
+                      );
+                    }
+
+                    assert.ok(f.hp>=0);
+                    assert.ok(f.hp<=f.maxHP);
+                    assert.ok(f.energy>=0);
+                    assert.ok(f.energy<=f.maxEnergy);
+                    assert.ok(f.resilience>=0);
+                    assert.ok(
+                      f.resilience<=f.maxResilience
+                    );
+                  }
+                }
+
+                const actions=engine.actions();
+
+                assert.ok(actions.length>0);
+
+                let response;
+
+                if(state.currentSide==='enemy'){
+                  response=engine.enemyTurn();
+                }else{
+
+                  const action=
+                    actions.find(a=>a.type==='ultimate')
+                    ||actions.find(a=>a.type==='skill')
+                    ||actions.find(a=>a.type==='attack')
+                    ||actions[0];
+
+                  response=engine.step(action,'player');
+                }
+
+                assert.equal(response.ok,true);
+
+                steps++;
+              }
+
+              assert.ok(
+                engine.over,
+                'Battle did not finish'
+              );
+
+              const final=engine.getResult();
+
+              assert.ok(final);
+              assert.ok(
+                ['player','enemy','draw']
+                  .includes(final.winner)
+              );
+
+              if(final.winner==='player')
+                result.wins++;
+              else if(final.winner==='enemy')
+                result.losses++;
+              else
+                result.draws++;
+
+              result.turns+=final.turns;
+            }
+
+            result.averageTurns =
+              (result.turns/250).toFixed(1);
+
+            report[difficulty]=result;
+          }
+
+          console.table(report);
+
+          console.log(
+            'PASS: 1000 battle simulations completed'
+          );
+          JS
