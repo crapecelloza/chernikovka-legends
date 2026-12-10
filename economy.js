@@ -2,122 +2,118 @@
 /* CHERNIKOVKA: LEGENDS
    STREET SURVIVAL 0.9.6
    Obsidian Software Works
-   Economy System */
+   Economy System 2.0 */
 
 (()=>{
 "use strict";
 
-const KEY="cl_economy_v1";
+const ECONOMY_KEY="cl_economy_v1";
+const INVENTORY_KEY="cl_inventory_v1";
+const GAME_KEY="cl_save_v1";
 
 let busy=false;
+let blocked=false;
+
+const clone=value=>
+ JSON.parse(JSON.stringify(value));
 
 function fresh(){
-
  return {
   version:1,
   lastDaily:"",
   opened:0,
   history:[]
  };
-
 }
 
 function load(){
-
  try{
-
   return Object.assign(
    fresh(),
    JSON.parse(
-    localStorage.getItem(KEY)||"{}"
+    localStorage.getItem(ECONOMY_KEY)||"{}"
    )
   );
-
  }catch(e){
-
   return fresh();
-
  }
-
 }
 
 let economy=load();
 
-function saveEconomy(){
-
- localStorage.setItem(
-  KEY,
-  JSON.stringify(economy)
- );
-
-}
-
 function today(){
-
- return new Date()
- .toISOString()
- .slice(0,10);
-
+ return new Date().toISOString().slice(0,10);
 }
 
 function dailyAvailable(){
-
  return economy.lastDaily!==today();
-
 }
 
 function owned(){
-
  return Object.keys(data.owned||{})
  .filter(id=>Boolean(data.owned[id]));
-
 }
 
 function balance(currency){
-
  return Number(data[currency])||0;
-
 }
 
 function canAfford(currency,amount){
-
- return Number.isSafeInteger(amount)&&
+ return ["coins","gems"].includes(currency)&&
+ Number.isSafeInteger(amount)&&
  amount>=0&&
  balance(currency)>=amount;
+}
 
+function requireSuccess(result,message){
+ if(!result)
+  throw new Error(message);
+ return result;
 }
 
 function addCurrency(currency,amount){
 
  if(!["coins","gems"].includes(currency))
-  return false;
+  throw new Error("Invalid currency");
 
- if(!Number.isSafeInteger(amount)||
- amount<=0)
-  return false;
+ if(!Number.isSafeInteger(amount)||amount<=0)
+  throw new Error("Invalid amount");
 
- data[currency]=balance(currency)+amount;
+ const total=balance(currency)+amount;
+
+ if(!Number.isSafeInteger(total))
+  throw new Error("Balance overflow");
+
+ data[currency]=total;
 
  return true;
-
 }
 
 function grantReward(reward){
 
  const inv=window.OSW_INVENTORY;
+ const amount=reward.amount??1;
 
- const amount=reward.amount||1;
+ if(!Number.isSafeInteger(amount)||amount<=0)
+  throw new Error("Invalid reward amount");
 
  switch(reward.type){
 
   case "character":{
 
+   const character=window.OSW_CHARACTERS.find(
+    c=>c.id===reward.id
+   );
+
+   requireSuccess(character,"Unknown character");
+
    data.owned||={};
 
    if(data.owned[reward.id]){
 
-    const shards=inv.duplicateCharacter(
-     reward.id
+    const shards=requireSuccess(
+     inv.duplicateCharacter(reward.id),
+     "Duplicate reward failed"
     );
 
     return {
@@ -125,89 +121,81 @@ function grantReward(reward){
      type:"shards",
      amount:shards
     };
-
    }
 
    data.owned[reward.id]={
     level:1,
+    copies:0,
     xp:0
    };
 
    inv.newCharacterReceived();
 
    break;
-
   }
 
   case "shards":{
 
-   inv.duplicateCharacter(reward.id);
+   const shards=requireSuccess(
+    inv.duplicateCharacter(reward.id),
+    "Shard reward failed"
+   );
 
-   break;
-
+   return {...reward,amount:shards};
   }
 
-  case "consumable":{
+  case "consumable":
 
-   inv.addConsumable(
-    reward.id,amount
+   requireSuccess(
+    inv.addConsumable(reward.id,amount),
+    "Consumable reward failed"
    );
 
    break;
 
-  }
+  case "equipment":
 
-  case "equipment":{
+   for(let i=0;i<amount;i++){
 
-   for(let i=0;i<amount;i++)
-    inv.addEquipment(reward.id);
-
-   break;
-
-  }
-
-  case "materials":{
-
-   inv.addMaterials(amount);
+    requireSuccess(
+     inv.addEquipment(reward.id),
+     "Equipment reward failed"
+    );
+   }
 
    break;
 
-  }
+  case "materials":
 
-  case "universalShards":{
-
-   inv.addUniversalShards(amount);
-
-   break;
-
-  }
-
-  case "coins":{
-
-   addCurrency("coins",amount);
+   requireSuccess(
+    inv.addMaterials(amount),
+    "Materials reward failed"
+   );
 
    break;
 
-  }
+  case "universalShards":
 
-  case "gems":{
-
-   addCurrency("gems",amount);
+   requireSuccess(
+    inv.addUniversalShards(amount),
+    "Universal shards reward failed"
+   );
 
    break;
 
-  }
+  case "coins":
+  case "gems":
+
+   addCurrency(reward.type,amount);
+
+   break;
 
   default:
 
-   throw new Error(
-    "Unknown reward type"
-   );
-
+   throw new Error("Unknown reward type");
  }
 
  return reward;
-
 }
 
 function addHistory(type,rewards,cost){
@@ -215,19 +203,158 @@ function addHistory(type,rewards,cost){
  economy.history.unshift({
 
   id:crypto.randomUUID(),
-
   chest:type,
-
   date:Date.now(),
-
   cost,
-
-  rewards
+  rewards:clone(rewards)
 
  });
 
- economy.history=
- economy.history.slice(0,100);
+ economy.history=economy.history.slice(0,100);
+}
+
+function snapshotStorage(){
+
+ return [
+  GAME_KEY,
+  INVENTORY_KEY,
+  ECONOMY_KEY
+ ].map(key=>({
+  key,
+  value:localStorage.getItem(key)
+ }));
+
+}
+
+function restoreStorage(snapshot){
+
+ for(const entry of snapshot){
+
+  if(entry.value===null)
+   localStorage.removeItem(entry.key);
+  else
+   localStorage.setItem(
+    entry.key,
+    entry.value
+   );
+ }
+
+}
+
+function transaction(operation){
+
+ if(busy||blocked)
+  throw new Error("Economy unavailable");
+
+ const inv=window.OSW_INVENTORY;
+
+ let oldGame;
+ let oldEconomy;
+ let oldStorage;
+ let started=false;
+
+ busy=true;
+
+ try{
+
+  oldGame=clone(data);
+  oldEconomy=clone(economy);
+  oldStorage=snapshotStorage();
+
+  requireSuccess(
+   inv.beginTransaction(),
+   "Transaction start failed"
+  );
+
+  started=true;
+
+  const result=operation();
+
+  requireSuccess(
+   save()===true,
+   "Game save failed"
+  );
+
+  localStorage.setItem(
+   ECONOMY_KEY,
+   JSON.stringify(economy)
+  );
+
+  requireSuccess(
+   inv.commitTransaction(),
+   "Inventory save failed"
+  );
+
+  started=false;
+
+  return result;
+
+ }catch(error){
+
+  console.error("Economy error:",error);
+
+  try{
+
+   if(started)
+    inv.rollbackTransaction();
+
+   if(oldGame)
+    data=oldGame;
+
+   if(oldEconomy)
+    economy=oldEconomy;
+
+   if(oldStorage)
+    restoreStorage(oldStorage);
+
+  }catch(rollbackError){
+
+   blocked=true;
+
+   console.error(
+    "Recovery failed:",
+    rollbackError
+   );
+
+  }
+
+  try{
+   wallet();
+  }catch(e){
+   console.error(e);
+  }
+
+  if(blocked){
+
+   alert(
+    "Ошибка восстановления сохранений. "+
+    "Экономика заблокирована. "+
+    "Не продолжай покупки."
+   );
+
+  }else{
+
+   alert(
+    "Операция отменена. "+
+    "Предыдущее состояние восстановлено."
+   );
+
+  }
+
+  return null;
+
+ }finally{
+
+  busy=false;
+
+ }
+
+}
+
+function battleActive(){
+
+ return typeof battle!=="undefined"&&
+ battle&&!battle.over;
 
 }
 
@@ -236,24 +363,24 @@ window.OSW_PURCHASE_CHESTS=function(
  quantity=1
 ){
 
- if(busy)
+ if(busy||blocked)
   return [];
 
- if(typeof battle!=="undefined"&&
- battle&&!battle.over){
+ if(battleActive()){
 
   alert("Сначала заверши сражение.");
 
   return [];
-
  }
 
  const system=window.OSW_CHEST_SYSTEM;
 
- const chest=system.chests[type];
-
- if(!chest)
+ if(!Object.prototype.hasOwnProperty.call(
+  system.chests,type
+ ))
   return [];
+
+ const chest=system.chests[type];
 
  if(![1,5,10].includes(quantity))
   return [];
@@ -271,9 +398,7 @@ window.OSW_PURCHASE_CHESTS=function(
    );
 
    return [];
-
   }
-
  }
 
  const cost=chest.price*quantity;
@@ -288,33 +413,28 @@ window.OSW_PURCHASE_CHESTS=function(
   );
 
   return [];
-
  }
 
- busy=true;
-
- try{
+ return transaction(()=>{
 
   const rewards=[];
 
-  if(chest.currency){
-
-   data[chest.currency]=
-    balance(chest.currency)-cost;
-
-  }
+  if(chest.currency)
+   data[chest.currency]-=cost;
 
   for(let i=0;i<quantity;i++){
 
-   const inv=
-    window.OSW_INVENTORY.getData();
+   const inv=window.OSW_INVENTORY.getData();
 
-   const generated=
-    system.generateRewards(
-     type,
-     owned(),
-     inv.duplicateStreak
-    );
+   const generated=system.generateRewards(
+    type,
+    owned(),
+    inv.duplicateStreak
+   );
+
+   if(!Array.isArray(generated)||
+   generated.length===0)
+    throw new Error("Empty reward");
 
    for(const reward of generated){
 
@@ -334,70 +454,78 @@ window.OSW_PURCHASE_CHESTS=function(
   if(chest.daily)
    economy.lastDaily=today();
 
-  addHistory(
-   type,
-   rewards,
-   cost
-  );
-
-  save();
-
-  saveEconomy();
+  addHistory(type,rewards,cost);
 
   return rewards;
 
- }finally{
-
-  busy=false;
-
- }
+ })||[];
 
 };
 
 window.OSW_ECONOMY={
 
  dailyAvailable,
-
  balance,
-
  canAfford,
 
- getHistory:()=>JSON.parse(
-  JSON.stringify(economy.history)
- ),
+ getHistory:()=>clone(economy.history),
 
- getData:()=>JSON.parse(
-  JSON.stringify(economy)
- ),
+ getData:()=>clone(economy),
+
+ isBusy:()=>busy,
+
+ isBlocked:()=>blocked,
 
  upgradeEquipment(uid){
 
-  const result=
-   window.OSW_INVENTORY
-   .upgradeEquipment(uid,data);
+  if(busy||blocked||battleActive())
+   return false;
 
-  if(result)
-   save();
+  const inv=window.OSW_INVENTORY;
 
-  return result;
+  const cost=inv.upgradeCost(uid);
+
+  if(cost===null||
+  !canAfford("coins",cost))
+   return false;
+
+  return transaction(()=>{
+
+   return requireSuccess(
+    inv.upgradeEquipment(uid,data),
+    "Equipment upgrade failed"
+   );
+
+  })===true;
 
  },
 
  repairEquipment(uid){
 
-  const result=
-   window.OSW_INVENTORY
-   .repairEquipment(uid,data);
+  if(busy||blocked||battleActive())
+   return false;
 
-  if(result)
-   save();
+  const inv=window.OSW_INVENTORY;
 
-  return result;
+  const cost=inv.repairCost(uid);
+
+  if(cost===null||cost<=0||
+  !canAfford("coins",cost))
+   return false;
+
+  return transaction(()=>{
+
+   return requireSuccess(
+    inv.repairEquipment(uid,data),
+    "Equipment repair failed"
+   );
+
+  })===true;
 
  }
 
 };
 
-console.log("OSW Economy System loaded");
+console.log("OSW Economy System 2.0 loaded");
 
 })();
