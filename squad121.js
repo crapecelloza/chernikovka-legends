@@ -1,0 +1,5 @@
+/* OSW: abstract arena formation slots, symmetric for both teams. */
+(function(root){
+const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function plan(m){if((m.nextFormation||0)>m.elapsed)return;m.nextFormation=m.elapsed+.35;const alive=m.units.filter(u=>u.hp>0);for(const u of alive){u.formation=null;u.focus=null;}for(let s=0;s<2;s++){const own=alive.filter(u=>u.s===s),enemy=alive.filter(u=>u.s!==s),load=new Map();for(const u of own){if(u.role==='Разрушитель')continue;const options=enemy.filter(v=>d(u,v)<85);options.sort((a,b)=>d(u,a)+18*(load.get(a.uid)||0)-d(u,b)-18*(load.get(b.uid)||0));const t=options[0];if(!t)continue;u.focus=t.uid;load.set(t.uid,(load.get(t.uid)||0)+1);}for(const t of enemy){const group=own.filter(u=>u.focus===t.uid&&m.sameHalf(u,t));if(group.length<2)continue;group.sort((a,b)=>a.uid-b.uid);for(let i=0;i<group.length;i++){const u=group[i],angle=2*Math.PI*i/group.length+(s?Math.PI/2:-Math.PI/2),r=Math.max(15,u.range*.78);const x=Math.max(43,Math.min(317,t.x+Math.cos(angle)*r)),y=Math.max(43,Math.min(427,t.y+Math.sin(angle)*r));if(m.sameHalf(u,{x,y})&&Math.abs(y-235)>13)u.formation={x,y};}}}}
+root.Squad121={plan};})(globalThis);
