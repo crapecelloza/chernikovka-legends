@@ -1,0 +1,8 @@
+/* OSW: fictional arena area effects. */
+(function(root){const defs={fire:{cost:4,r:39,duration:5},smoke:{cost:3,r:46,duration:6}};const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function available(m,s,k){return !!defs[k]&&!m.result&&m.teams[s].energy>=defs[k].cost&&(m.zoneCD?.[s]?.[k]||0)<=m.elapsed;}
+function cast(m,s,k,x,y){if(!available(m,s,k)||!Number.isFinite(x)||!Number.isFinite(y)||x<43||x>317||y<43||y>427)return false;const d=defs[k];m.zones??=[];m.zoneCD??=[{},{}];m.zoneCD[s][k]=m.elapsed+15;m.teams[s].energy-=d.cost;m.totalCost[s]+=d.cost;m.zones.push({k,s,x,y,r:d.r,end:m.elapsed+d.duration,next:m.elapsed+.5});m.emit(k,{x,y,s});return true;}
+function step(m){m.zones??=[];m.zones=m.zones.filter(z=>z.end>m.elapsed);for(const z of m.zones){if(z.k!=='fire'||z.next>m.elapsed)continue;z.next+=.5;for(const u of [...m.units,...m.bases])if(u.hp>0&&u.s!==z.s&&dist(z,u)<z.r)m.damage({s:z.s},u,u.base?3:9);}}
+function obscured(m,u,t){return (m.zones||[]).some(z=>z.k==='smoke'&&(dist(z,u)<z.r||dist(z,t)<z.r));}
+function draw(g,m,now){for(const z of m.zones||[]){g.save();const a=g.createRadialGradient(z.x,z.y,3,z.x,z.y,z.r);a.addColorStop(0,z.k==='fire'?'#ff8b4266':'#b8c2ce99');a.addColorStop(1,'#00000000');g.fillStyle=a;g.beginPath();g.arc(z.x,z.y,z.r,0,Math.PI*2);g.fill();g.strokeStyle=z.k==='fire'?'#ff9b59aa':'#d6dbe288';g.setLineDash([4,4]);g.stroke();g.setLineDash([]);for(let i=0;i<12;i++){const t=i*2.4+now*.001,r=z.r*.75*(.4+.6*Math.sin(i*4)**2),x=z.x+Math.cos(t)*r,y=z.y+Math.sin(t)*r;g.fillStyle=z.k==='fire'?'#ffc16cbb':'#c3cad333';g.beginPath();g.arc(x,y,z.k==='fire'?2:9,0,Math.PI*2);g.fill();}g.restore();}}
+root.Zones122={defs,available,cast,step,obscured,draw};})(globalThis);
