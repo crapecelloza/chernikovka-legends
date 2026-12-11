@@ -1,0 +1,3 @@
+Gunshot recordings: Vincent Sevedge, copyright 2009. CC BY 3.0 Unported: https://creativecommons.org/licenses/by/3.0/
+Source: https://opengameart.org/content/gunshot-sounds
+Changes: excerpts, mono conversion, fades, AAC encoding, in-game spatial echo. SKS recording used as substitute for SMG. Air weapons remain synthesized.
