@@ -580,7 +580,9 @@
     db.auth.onAuthStateChange(
       (event,session)=>{
 
+        const before=user?.id;
         user=session?.user||null;
+        if(before!==user?.id)window.districtClearRank?.();
         window.oswAdminReset?.();
 
         if(event==='PASSWORD_RECOVERY'){
